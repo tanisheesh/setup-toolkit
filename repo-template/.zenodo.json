@@ -1,0 +1,25 @@
+{
+  "title": "{{PROJECT_NAME}}: {{ONE_LINE_DESCRIPTION}}",
+  "description": "{{SHORT_RESEARCH_ABSTRACT}}",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "GPL-3.0-or-later",
+  "creators": [
+    {
+      "name": "Poddar, Tanish",
+      "orcid": "0009-0008-3809-4192"
+    }
+  ],
+  "keywords": [
+    "{{KEYWORD_1}}",
+    "{{KEYWORD_2}}",
+    "{{KEYWORD_3}}"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/tanisheesh/{{REPO_NAME}}",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

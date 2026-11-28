@@ -4,17 +4,16 @@
 # ║  Adds a "♥ Sponsor" button at the top of the repo.                   ║
 # ╚══════════════════════════════════════════════════════════════════════╝
 #
-# How to fill: uncomment ONLY the platforms you actually have an active
-# account on (a link to an inactive Sponsors page looks broken). If none
-# are active, don't copy this file into the repo.
-# Tip: set it once in a `tanisheesh/.github` repo and it applies to every
-# repo that doesn't have its own FUNDING.yml.
+# Include on Portfolio, OSS/CLI, and Research repos (omit on Client Websites
+# and Private Product repos).
+# Tip: placing this file in a public `tanisheesh/.github` repo (`.github/FUNDING.yml`)
+# also enables the Sponsor button globally on every repo without its own override.
 
-# github: [tanisheesh]                  # GitHub Sponsors (enable at github.com/sponsors)
-# buy_me_a_coffee: tanisheesh           # buymeacoffee.com/<username>
-# ko_fi: tanisheesh                     # ko-fi.com/<username>
-# patreon: tanisheesh                   # patreon.com/<username>
-# custom: ["https://tanisheesh.in"]     # any URL, e.g. a UPI / payment page
+github: [tanisheesh]
+# buy_me_a_coffee: tanisheesh
+# ko_fi: tanisheesh
+# patreon: tanisheesh
+# custom: ["https://tanisheesh.in"]
 
 # ──────────────────────────────────────────────────────────────────────────
 #  Tanish Poddar

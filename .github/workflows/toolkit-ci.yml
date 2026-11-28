@@ -43,6 +43,7 @@ jobs:
               *pathlib.Path(".github").rglob("*.yml"),
               *pathlib.Path("repo-template").rglob("*.yml"),
               *pathlib.Path("repo-template").rglob("*.yaml"),
+              *pathlib.Path("repo-template").rglob("*.cff"),
               *pathlib.Path("stack-templates").rglob("*.yaml"),
           ]
           for path in sorted(set(yaml_files)):
