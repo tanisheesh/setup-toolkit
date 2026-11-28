@@ -54,14 +54,27 @@ test.describe("smoke, layout, and accessibility", () => {
     expect(["ok", "healthy"]).toContain(body.status);
   });
 
-  // Portfolio sites: verify dynamic copyright footer and live health status.
+  test("robots.txt, sitemap.xml, and real HTTP 404 behave properly", async ({ request }) => {
+    const robotsRes = await request.get("/robots.txt");
+    expect(robotsRes.status()).toBe(200);
+    expect(await robotsRes.text()).not.toMatch(/^Disallow:\s*\/\s*$/m);
+
+    const sitemapRes = await request.get("/sitemap.xml");
+    expect(sitemapRes.status()).toBe(200);
+
+    const notFoundRes = await request.get("/definitely-not-a-page-404-check");
+    expect(notFoundRes.status()).toBe(404);
+  });
+
+  // Portfolio sites: verify dynamic copyright footer, Sponsor link, and live health status.
   // Remove or adapt this test for Client Websites with custom client footers.
-  test("footer renders dynamic year, author link, and live status", async ({ page }) => {
+  test("footer renders dynamic year, author/sponsor links, and live status", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     const footer = page.locator("footer");
     await expect(footer).toBeVisible();
     await expect(footer).toContainText(String(new Date().getFullYear()));
     await expect(footer.locator('a[href^="https://tanisheesh.in"]')).toBeVisible();
+    await expect(footer.locator('a[href^="https://github.com/sponsors/tanisheesh"]')).toBeVisible();
     await expect(footer).toContainText(/All Systems Functional/i);
   });
 });

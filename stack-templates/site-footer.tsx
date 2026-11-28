@@ -9,6 +9,12 @@ export interface SiteFooterProps {
   healthEndpoint?: string;
   /** Optional interactive API docs URL (e.g. "/api-docs" or "/docs"). */
   apiDocsHref?: string;
+  /** Privacy Policy route (defaults to "/privacy"; pass null to omit). */
+  privacyHref?: string | null;
+  /** Terms of Use route (defaults to "/terms"; pass null to omit). */
+  termsHref?: string | null;
+  /** GitHub Sponsors URL (defaults to Tanish's Sponsors profile; pass null on Client Websites). */
+  sponsorHref?: string | null;
   /** Optional extra Tailwind classes for layout integration. */
   className?: string;
 }
@@ -31,6 +37,9 @@ const STATUS_META: Record<HealthState, { dotClass: string; label: string }> = {
 export function SiteFooter({
   healthEndpoint = "/api/health",
   apiDocsHref,
+  privacyHref = "/privacy",
+  termsHref = "/terms",
+  sponsorHref = "https://github.com/sponsors/tanisheesh",
   className = "",
 }: SiteFooterProps) {
   const [health, setHealth] = useState<HealthState>("checking");
@@ -74,6 +83,8 @@ export function SiteFooter({
   }, [healthEndpoint]);
 
   const { dotClass, label } = STATUS_META[health];
+  const linkClass =
+    "transition-colors hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:text-neutral-100";
 
   return (
     <footer
@@ -96,12 +107,16 @@ export function SiteFooter({
           </span>
         </p>
 
-        <div className="flex items-center gap-4" aria-live="polite">
+        <nav
+          aria-label="Footer links and system status"
+          className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2"
+        >
           <a
             href={healthEndpoint}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 transition-colors hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:text-neutral-100"
+            aria-live="polite"
+            className={`inline-flex items-center gap-2 ${linkClass}`}
           >
             <span
               aria-hidden="true"
@@ -115,15 +130,53 @@ export function SiteFooter({
               <span aria-hidden="true" className="text-neutral-400 dark:text-neutral-600">
                 ·
               </span>
-              <a
-                href={apiDocsHref}
-                className="transition-colors hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:text-neutral-100"
-              >
+              <a href={apiDocsHref} className={linkClass}>
                 API Docs
               </a>
             </>
           ) : null}
-        </div>
+
+          {privacyHref ? (
+            <>
+              <span aria-hidden="true" className="text-neutral-400 dark:text-neutral-600">
+                ·
+              </span>
+              <a href={privacyHref} className={linkClass}>
+                Privacy
+              </a>
+            </>
+          ) : null}
+
+          {termsHref ? (
+            <>
+              <span aria-hidden="true" className="text-neutral-400 dark:text-neutral-600">
+                ·
+              </span>
+              <a href={termsHref} className={linkClass}>
+                Terms
+              </a>
+            </>
+          ) : null}
+
+          {sponsorHref ? (
+            <>
+              <span aria-hidden="true" className="text-neutral-400 dark:text-neutral-600">
+                ·
+              </span>
+              <a
+                href={sponsorHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex items-center gap-1 ${linkClass}`}
+              >
+                <span aria-hidden="true" className="text-pink-500">
+                  ♥
+                </span>
+                <span>Sponsor</span>
+              </a>
+            </>
+          ) : null}
+        </nav>
       </div>
     </footer>
   );
