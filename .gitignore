@@ -4,5 +4,7 @@
 .env.*
 *.env
 !.env.example
+.gsc-service-account.json
+*-service-account.json
 
 # Tanish Poddar · tanisheesh.in · github.com/tanisheesh · hi@tanisheesh.in
