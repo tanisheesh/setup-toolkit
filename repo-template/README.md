@@ -13,10 +13,15 @@
   1. Replace every {{PLACEHOLDER}} with real values grounded in the code.
   2. For LOGO: use an SVG icon from lucide.dev or heroicons.com,
      pick a color that matches your project vibe, paste inline.
-  3. For BADGES: replace each href and img src slug.
-     Keep CI + CodeQL + Live Demo + GPL-3.0 + applicable stack badges.
-  4. Delete any section that doesn't apply (e.g. Demo if no video yet,
-     By the Numbers if no verified numbers, Traction if zero users).
+  3. For BADGES:
+     - ALWAYS keep <a href="..."><img ...></a> on ONE line with ZERO inner
+       spaces/newlines so GitHub does not render stray blue underlines.
+     - Line 1: uniform shields.io status & metadata badges only
+       (CI, CodeQL, License, plus optional package/SDK badge if published).
+     - Line 2 (after <br>): core tech stack badges actually used in this repo.
+       NEVER include version numbers on tech badges (e.g. "Next.js", not "Next.js 16").
+  4. Delete any section or link that doesn't apply (e.g. API Docs if no backend API,
+     Demo if no video yet, By the Numbers if no verified numbers, Traction if zero users).
      NEVER include a Quick Start / local install guide here — keep that
      in docs/SETUP.md and end-user API/CLI guides in docs/USAGE.md.
   5. Keep the file crisp (~130-160 rendered lines max).
@@ -38,18 +43,22 @@
 </p>
 
 <p align="center">
-  <!-- LIVE DEMO — most important link, always first -->
-  <a href="{{LIVE_URL}}">
-    <img src="https://img.shields.io/badge/live_demo-visit-{{BRAND_COLOR_NO_HASH}}?style=flat-square" alt="Live Demo">
-  </a>
-  <a href="https://github.com/tanisheesh/{{REPO_NAME}}/actions/workflows/ci.yml">
-    <img src="https://github.com/tanisheesh/{{REPO_NAME}}/actions/workflows/ci.yml/badge.svg" alt="CI">
-  </a>
-  <a href="https://github.com/tanisheesh/{{REPO_NAME}}/actions/workflows/codeql.yml">
-    <img src="https://github.com/tanisheesh/{{REPO_NAME}}/actions/workflows/codeql.yml/badge.svg" alt="CodeQL">
-  </a>
-  <!-- TECH STACK BADGES — pick what applies, delete the rest -->
-  <img src="https://img.shields.io/badge/Next.js-black?style=flat-square&logo=next.js" alt="Next.js">
+  <a href="{{LIVE_URL}}"><strong>Live Demo</strong></a> ·
+  <a href="{{LIVE_URL}}/api-docs">API Docs</a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
+  <a href="docs/SETUP.md">Setup</a> ·
+  <a href="docs/DECISIONS.md">Decisions</a>
+</p>
+
+<p align="center">
+  <!-- LINE 1: Dynamic status & metadata (uniform shields.io, zero inner spaces inside <a>) -->
+  <a href="https://github.com/tanisheesh/{{REPO_NAME}}/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/tanisheesh/{{REPO_NAME}}/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI" alt="CI"></a>
+  <a href="https://github.com/tanisheesh/{{REPO_NAME}}/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/tanisheesh/{{REPO_NAME}}/codeql.yml?branch=main&style=flat-square&logo=github&logoColor=white&label=CodeQL" alt="CodeQL"></a>
+  <!-- Optional package/SDK badge if published (e.g. pkg.go.dev / PyPI / npm); delete otherwise -->
+  <img src="https://img.shields.io/badge/License-GPL--3.0-{{BRAND_COLOR_NO_HASH}}?style=flat-square" alt="License">
+  <br>
+  <!-- LINE 2: Core tech stack actually used (NO version numbers, delete what doesn't apply) -->
+  <img src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=next.js&logoColor=white" alt="Next.js">
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go">
@@ -59,6 +68,7 @@
   <img src="https://img.shields.io/badge/Expo-000020?style=flat-square&logo=expo&logoColor=white" alt="Expo">
   <img src="https://img.shields.io/badge/Electron-47848F?style=flat-square&logo=electron&logoColor=white" alt="Electron">
   <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/Flask-000000?style=flat-square&logo=flask&logoColor=white" alt="Flask">
   <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/Redis-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis">
   <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase">
@@ -66,8 +76,6 @@
   <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
   <img src="https://img.shields.io/badge/Claude_API-D97757?style=flat-square" alt="Claude API">
   <img src="https://img.shields.io/badge/Groq-F55036?style=flat-square" alt="Groq">
-  <!-- License badge: keep GPL-3.0 for public portfolio/OSS repos; omit or adjust for private/client repos -->
-  <img src="https://img.shields.io/badge/license-GPL--3.0-{{BRAND_COLOR_NO_HASH}}?style=flat-square" alt="License">
 </p>
 
 ---
@@ -121,16 +129,16 @@ it like a product pitch, not a feature list.}}
 
 ## Stack
 
-<!-- One line per layer — label on the left, tech + exact version on the right -->
+<!-- One line per layer — label on the left, core technologies on the right (no version clutter) -->
 
 | Layer | Tech |
 |---|---|
-| Frontend | {{e.g. Next.js 16 · Tailwind CSS 4 · Recharts}} |
-| Backend | {{e.g. Node.js 22 · Express · BullMQ}} |
+| Frontend | {{e.g. Next.js · Tailwind CSS · Recharts}} |
+| Backend | {{e.g. Node.js · Express · BullMQ}} |
 | Database | {{e.g. PostgreSQL · Prisma · TimescaleDB}} |
-| Auth | {{e.g. Clerk · Auth.js v5 · Supabase Auth}} |
-| AI | {{e.g. Claude API · Groq · Llama 3.3-70B}} |
-| Infra | {{e.g. Vercel (bom1) · Render · Upstash Redis · Docker}} |
+| Auth | {{e.g. Clerk · Auth.js · Supabase Auth}} |
+| AI | {{e.g. Claude API · Groq · Llama}} |
+| Infra | {{e.g. Vercel · Render · Upstash Redis · Docker}} |
 
 ---
 
@@ -178,9 +186,10 @@ it like a product pitch, not a feature list.}}
 | [Usage](docs/USAGE.md) | End-user CLI / SDK / API reference and examples *(keep only if applicable)* |
 | [Setup](docs/SETUP.md) | Local dev onboarding, env var matrix, seed data, and troubleshooting |
 | [Deploy](docs/DEPLOY.md) | Production topology, zero-downtime migrations, smoke checks, and incident runbooks |
-| [Contributing](CONTRIBUTING.md) | Branching, emoji commit style, and PR checklist |
+| [Contributing](CONTRIBUTING.md) | Branching, PR gates, emoji commit style, and AI contribution rules |
 | [Changelog](CHANGELOG.md) | Release history mapped to commit history |
-| [Security](SECURITY.md) | Vulnerability reporting policy and security scope |
+| [Security](SECURITY.md) | Vulnerability reporting SLAs, automated controls, and Safe Harbor |
+| [Accessibility](ACCESSIBILITY.md) | WCAG AA commitment, testing coverage, and barrier reporting *(keep for web/UI repos)* |
 
 ---
 

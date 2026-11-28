@@ -21,17 +21,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tanisheesh/setup-toolkit/actions/workflows/toolkit-ci.yml">
-    <img src="https://github.com/tanisheesh/setup-toolkit/actions/workflows/toolkit-ci.yml/badge.svg" alt="Toolkit CI">
-  </a>
-  <img src="https://img.shields.io/badge/PowerShell-7+-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell 7+">
+  <a href="https://github.com/tanisheesh/setup-toolkit/actions/workflows/toolkit-ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/tanisheesh/setup-toolkit/toolkit-ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=Toolkit_CI" alt="Toolkit CI"></a>
   <img src="https://img.shields.io/badge/CodeQL-JS%2FTS_%C2%B7_Python_%C2%B7_Go-181717?style=flat-square&logo=github&logoColor=white" alt="CodeQL">
   <img src="https://img.shields.io/badge/Renovate-Yantra_[bot]-1A1F6C?style=flat-square&logo=renovate&logoColor=white" alt="Renovate">
+  <img src="https://img.shields.io/badge/Agent_Ready-AGENTS.md-111111?style=flat-square" alt="Agent ready">
+  <br>
+  <img src="https://img.shields.io/badge/PowerShell-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell">
   <img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel">
   <img src="https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=black" alt="Render">
   <img src="https://img.shields.io/badge/Railway-0B0D0E?style=flat-square&logo=railway&logoColor=white" alt="Railway">
   <img src="https://img.shields.io/badge/GoDaddy_DNS-1BDBDB?style=flat-square&logo=godaddy&logoColor=black" alt="GoDaddy DNS">
-  <img src="https://img.shields.io/badge/agent--ready-AGENTS.md-111111?style=flat-square" alt="Agent ready">
 </p>
 
 ---
@@ -76,8 +75,8 @@ Open your coding agent inside `my-app/` and say:
 | Path | Purpose |
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | 7-step repo setup playbook, safety rules, and verification checklist |
-| [`repo-template/`](repo-template) | 1:1 target repo mirror: runtime `AGENTS.md`, `README.md`, deep `docs/`, `.coderabbit.yaml`, `.editorconfig`, community files, and `.github/` |
-| [`stack-templates/`](stack-templates) | Conditional configs: `vercel.json` security headers, `render.yaml`, `playwright.config.ts` + `smoke.spec.ts` (E2E + WCAG AA a11y + viewport checks) |
+| [`repo-template/`](repo-template) | 1:1 target repo mirror: runtime `AGENTS.md`, `README.md`, deep `docs/`, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `ACCESSIBILITY.md`, `.coderabbit.yaml`, `.editorconfig`, and `.github/` |
+| [`stack-templates/`](stack-templates) | Conditional configs & starters: `vercel.json` security headers, `render.yaml`, `site-footer.tsx` (dynamic copyright + live health status), `health-route.ts`, `openapi-route.ts` + `api-docs-route.ts`, and Playwright smoke + WCAG AA a11y checks |
 | [`guidelines/commit-style.md`](guidelines/commit-style.md) | Emoji commit format: `<emoji> [#issue] [scope:] <present tense lowercase message>` |
 | [`guidelines/dev-guidelines.md`](guidelines/dev-guidelines.md) | Engineering standards, reusable component layering (`ui/` vs `features/` vs `lib/`), PR rules, and git safety |
 | [`guidelines/ui-guidelines.md`](guidelines/ui-guidelines.md) | Anti-AI-slop UI rules, mandatory 4-state UI contract, WCAG AA accessibility, and visual checks |
