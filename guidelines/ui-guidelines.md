@@ -64,15 +64,16 @@ Every async view, list, table, or detail panel **must** explicitly handle all 4 
 
 ---
 
-## 4. Standard Hosted Site Footer & Live Health Status
+## 4. Standard Hosted Site Footer, Legal Pages & Core Shell
 
-Every hosted portfolio web app (except `Client Website` repos, which preserve client branding) must include a clean, consistent footer (`stack-templates/site-footer.tsx`):
+Every hosted portfolio web app (except `Client Website` repos, which preserve client branding) must include a clean, consistent shell (`stack-templates/site-footer.tsx`, `not-found.tsx`, `error.tsx`, `privacy-page.tsx`, `terms-page.tsx`):
 
 - **Dynamic copyright & author link:** `© <currentYear> | Tanish Poddar — crafted with ❤` where `<currentYear>` is computed dynamically via `new Date().getFullYear()` (never hardcoded) and `Tanish Poddar` links to `https://tanisheesh.in` (`target="_blank" rel="noopener noreferrer"`).
 - **Real live health indicator (never fake green):** Poll `GET /api/health` (or backend `/health`) on mount with `cache: "no-store"` and a 5s timeout:
   - Green dot + **`All Systems Functional`** (linking to the health route) **only** when HTTP `200` and `status` is `"ok"` or `"healthy"`.
   - Neutral dot + `Checking status...` while loading; amber dot + `System Degraded` on failure/timeout.
-- **Optional API Docs link:** If the app exposes interactive API docs (`/api-docs` or `/docs`), show a subtle `API Docs` link right beside the status indicator.
+- **Footer navigation links:** Cleanly link `Privacy` (`/privacy`), `Terms` (`/terms`), `♥ Sponsor` (`https://github.com/sponsors/tanisheesh` — lightweight link, no render-blocking iframe widget), and `API Docs` (`/api-docs` or `/docs`) when the app exposes API endpoints.
+- **Real `404` & error boundary:** Always ship a genuine HTTP `404` page (`not-found.tsx`) with recovery links and a calm error boundary (`error.tsx`) with zero raw stack traces.
 
 ---
 

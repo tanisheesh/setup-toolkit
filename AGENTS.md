@@ -26,6 +26,8 @@
       SECURITY.md                         → <repo>/SECURITY.md
       CODE_OF_CONDUCT.md                  → <repo>/CODE_OF_CONDUCT.md
       ACCESSIBILITY.md                    → <repo>/ACCESSIBILITY.md (web/UI repos only)
+      CITATION.cff                        → <repo>/CITATION.cff (research / academic repos only)
+      .zenodo.json                        → <repo>/.zenodo.json (research / academic repos only)
       CHANGELOG.md                        → <repo>/CHANGELOG.md
       .editorconfig                       → <repo>/.editorconfig
       .coderabbit.yaml                    → <repo>/.coderabbit.yaml
@@ -37,7 +39,7 @@
         labeler.yml
         PULL_REQUEST_TEMPLATE.md
         ISSUE_TEMPLATE/  bug_report.yml  feature_request.yml  config.yml
-        FUNDING.yml                       ← only if the user has an active sponsor platform
+        FUNDING.yml                       ← GitHub Sponsors (`github: [tanisheesh]`; omit on Client/Private repos)
         renovate.json                     ← weekly dependency + OSV security update rules
         workflows/
           ci.yml                          ← lint / format / typecheck / build / unit+E2E test
@@ -53,18 +55,27 @@
     stack-templates/                      ← conditional templates (copy only what matches the stack)
       vercel.json                         → <repo>/vercel.json (security headers)
       render.yaml                         → <repo>/render.yaml (Render blueprint)
-      site-footer.tsx                     → <repo>/src/components/ui/site-footer.tsx (dynamic copyright + live health)
+      site-footer.tsx                     → <repo>/src/components/ui/site-footer.tsx (dynamic copyright + health + Sponsor + legal)
       health-route.ts                     → <repo>/src/app/api/health/route.ts (standard health JSON contract)
       openapi-route.ts                    → <repo>/src/app/api/openapi.json/route.ts (OpenAPI 3.1 spec)
       api-docs-route.ts                   → <repo>/src/app/api-docs/route.ts (Scalar interactive API docs)
+      robots.ts                           → <repo>/src/app/robots.ts (Googlebot + AI crawlers + sitemap)
+      sitemap.ts                          → <repo>/src/app/sitemap.ts (canonical dynamic sitemap)
+      llms-route.ts                       → <repo>/src/app/llms.txt/route.ts (AI search markdown index)
+      not-found.tsx                       → <repo>/src/app/not-found.tsx (real HTTP 404 page)
+      error.tsx                           → <repo>/src/app/error.tsx (graceful error boundary)
+      privacy-page.tsx                    → <repo>/src/app/privacy/page.tsx (grounded Privacy Policy)
+      terms-page.tsx                      → <repo>/src/app/terms/page.tsx (grounded Terms of Use)
       playwright.config.ts                → <repo>/playwright.config.ts
-      smoke.spec.ts                       → <repo>/tests/e2e/smoke.spec.ts (E2E + a11y + health + footer)
+      smoke.spec.ts                       → <repo>/tests/e2e/smoke.spec.ts (E2E + a11y + health + SEO + 404 + footer)
     guidelines/
       commit-style.md                     ← commit message format (mandatory)
-      dev-guidelines.md                   ← engineering, reusability & git rules (mandatory)
-      ui-guidelines.md                    ← anti-AI-slop UI & a11y rules (mandatory for UI)
+      dev-guidelines.md                   ← engineering, reusability, health/OpenAPI & git rules (mandatory)
+      ui-guidelines.md                    ← anti-AI-slop UI, footer & a11y rules (mandatory for UI)
       security-guidelines.md              ← app/API/LLM security rules (mandatory)
       testing-guidelines.md               ← 4-layer testing pyramid (mandatory)
+      seo-guidelines.md                   ← Google + AI search SEO & E-E-A-T rules (mandatory for public web apps)
+      launch-distribution.md              ← OSS directories, Show HN, Peerlist, Awesome lists & Zenodo playbook
     scripts/
       setup-github-repo.ps1               ← GitHub metadata, ruleset, labels, security, secrets
       setup-vercel-project.ps1            ← Vercel project runtime, security & region optimization
@@ -81,6 +92,8 @@ Fixed values (same for every repo):
 | GitHub owner | `tanisheesh` |
 | Root domain | `tanisheesh.in` |
 | Author | Tanish Poddar |
+| GitHub Sponsors | `https://github.com/sponsors/tanisheesh` |
+| ORCID iD (Research) | `https://orcid.org/0009-0008-3809-4192` |
 
 ---
 
@@ -106,7 +119,8 @@ Read before writing anything:
 - API routes / handlers + UI components → check for:
   - **Code quality:** file sizes > 300 lines, `pages/` vs `app/`, dead code, `@ts-ignore`, empty `catch {}`
   - **Reusability:** duplicated UI/fetch blocks that belong in `components/ui/`, `hooks/`, or `lib/`
-  - **UI slop & site shell (if frontend exists):** generic gradients/glows, emoji headings, fake stats, missing loading/empty/error states, broken mobile layout, missing dynamic copyright footer (`© <year> | Tanish Poddar — crafted with ❤`) or missing live `/api/health` status check (exempt Client Websites)
+  - **UI slop & site shell (if frontend exists):** generic gradients/glows, emoji headings, fake stats, missing loading/empty/error states, broken mobile layout, missing dynamic copyright footer (`© <year> | Tanish Poddar — crafted with ❤` + `♥ Sponsor` + `Privacy`/`Terms`) or missing live `/api/health` status check (exempt Client Websites)
+  - **SEO, legal & core web routes (if public web app):** missing SSR metadata/canonical/OG tags, missing `robots.txt` (with AI crawlers allowed), `sitemap.xml`, `/llms.txt`, real HTTP `404` (`not-found.tsx`), `error.tsx`, `/privacy`, or `/terms`
   - **API health & docs (if backend/API exists):** missing `GET /api/health` (or `/health`) route or missing interactive OpenAPI docs (`/api-docs` or FastAPI `/docs`)
   - **Security:** missing Zod/Pydantic validation, missing ownership/IDOR checks, `NEXT_PUBLIC_` secret leaks, unverified webhooks
   - **Testing:** existing unit/integration/E2E tests and gaps
@@ -124,7 +138,7 @@ Fill this table. Auto-detect what you can; **ask the user for everything still b
 | Value | How to find it |
 |---|---|
 | `REPO_NAME` | git remote URL / folder name |
-| `REPO_PROFILE` | `Portfolio` (public OSS/demo) · `Private Product` · `Client Website` · `OSS Package / CLI` |
+| `REPO_PROFILE` | `Portfolio` (public OSS/demo) · `Research / Academic` (Zenodo DOI) · `OSS Package / CLI` · `Private Product` · `Client Website` |
 | `PROJECT_NAME` | display name (README title / package name), confirm with user |
 | `ONE_LINE_DESCRIPTION` | draft from code, confirm with user |
 | `LIVE_URL` | existing README / `vercel.json` / `render.yaml` / user (or `N/A` if CLI/library/private) |
@@ -137,17 +151,19 @@ Fill this table. Auto-detect what you can; **ask the user for everything still b
 | `BRAND_COLOR` | hex. Take it from the app's theme/tailwind config if present, else ask |
 | Demo credentials | only if the live app needs login. Ask |
 | Traction numbers | **ask**. Leave the section out if there are none |
-| Sponsor platform | **ask** (GitHub Sponsors / Buy Me a Coffee / Ko-fi / none) for `FUNDING.yml` |
+| Sponsor platform | **default enabled:** GitHub Sponsors (`github: [tanisheesh]`) on Portfolio / OSS / Research repos; omit on Client/Private repos |
+| Research / Zenodo? | ask if this repo should include `CITATION.cff` + `.zenodo.json` (ORCID `0009-0008-3809-4192`) for Zenodo DOI archiving |
 | Strict ruleset? | default is PR-enforced with admin bypass; ask if user wants strict PR-only (`-StrictRuleset`) |
 
-Also ask: *"Which steps should I run: docs & runtime AGENTS.md / GitHub metadata & scanning / Vercel settings / subdomain?"* If the user already said, skip asking.
+Also ask: *"Which steps should I run: docs & runtime AGENTS.md / web shell & SEO templates / GitHub metadata & scanning / Vercel settings / subdomain?"* If the user already said, skip asking.
 
 ### Repo Profiles (Adjust Standards by Type)
 
-- **Portfolio (default public):** `GPL-3.0` badge allowed, `*.tanisheesh.in`, full docs + promo demo + CodeQL/Gitleaks.
-- **Private Product:** Omit `GPL-3.0` badge; keep internal architecture/runbooks sharp; note CodeQL/Dependency Review skip unless GHAS is enabled; never expose stealth URLs/secrets.
-- **Client Website:** Preserve client branding, custom client domain, and client license/copyright (do not force `GPL-3.0` or `*.tanisheesh.in`).
-- **OSS Package / CLI:** Include `docs/USAGE.md` with install, flags/SDK signatures, and release workflow; omit UI-only sections if no frontend exists.
+- **Portfolio (default public):** `GPL-3.0` + GitHub Sponsors (`FUNDING.yml` + footer link + README badge), `*.tanisheesh.in`, SEO/AI-search & legal pages, full docs + promo demo + CodeQL/Gitleaks.
+- **Research / Academic:** Same as Portfolio/OSS **plus** `CITATION.cff` + `.zenodo.json` (pre-filled with ORCID `0009-0008-3809-4192`) and Zenodo DOI badge slot on README Line 1.
+- **Private Product:** Omit `GPL-3.0` & Sponsors; keep internal architecture/runbooks sharp; note CodeQL/Dependency Review skip unless GHAS is enabled; never expose stealth URLs/secrets.
+- **Client Website:** Preserve client branding, custom client domain, client footer/legal pages, and client license/copyright (do not force `GPL-3.0`, Sponsors, or `*.tanisheesh.in`).
+- **OSS Package / CLI:** Include `docs/USAGE.md` with install, flags/SDK signatures, GitHub Sponsors, and release/registry checklist; omit UI-only files if no frontend exists.
 
 ## Step 3 — Write the docs & runtime coding contract
 
@@ -179,8 +195,9 @@ Copy each file from `repo-template/` to the **same relative path** in the repo, 
    - `USAGE.md`: include **only** when the repo ships a CLI, SDK/library, or public API; delete it for standard web apps.
 9. **CHANGELOG.md:** build the first entry from `git log --oneline` using the emoji → section map in its comment. Use version `1.0.0` and today's date unless tags exist.
 10. **CONTRIBUTING.md / SECURITY.md / CODE_OF_CONDUCT.md / ACCESSIBILITY.md:** fill placeholders (`project name`, `live URL`, real install/check commands, `.env` vs `.env.local`, honest scope & accessibility limitations). Keep `ACCESSIBILITY.md` for repos with a UI; delete it for pure CLI/backend repos.
-11. If the repo has no `.env.example`, create one: variable **names** only, with empty values and a short comment on where to get each.
-12. Make sure `.gitignore` covers `.env`, `.env.local`, `.env.*.local`, and `brag-output/` (unless keeping raw `/brag` assets intentionally).
+11. **Research / Academic repos (`CITATION.cff` & `.zenodo.json`):** keep and fill both files (ORCID `0009-0008-3809-4192` pre-populated) when the repo is a research prototype, simulation, ML/geospatial pipeline, or open-hardware artifact; delete both on non-research repos.
+12. If the repo has no `.env.example`, create one: variable **names** only, with empty values and a short comment on where to get each.
+13. Make sure `.gitignore` covers `.env`, `.env.local`, `.env.*.local`, and `brag-output/` (unless keeping raw `/brag` assets intentionally).
 
 ## Step 3b — GitHub automation & stack templates
 
@@ -195,7 +212,7 @@ Copy each file from `repo-template/` to the **same relative path** in the repo, 
 | `.github/renovate.json`, `.github/workflows/renovate.yml` | nothing (auto-detects Node/Python/Docker/Actions; runs via `BOT_TOKEN` custom bot user). Remove any legacy `.github/dependabot.yml` or `.github/workflows/dependabot-auto-merge.yml` if present |
 | `.github/workflows/dependency-auto-merge.yml` | nothing (`AUTO_MERGE_MAJOR: "true"` merges every update that passes CI) |
 | `.github/workflows/maintenance-report.yml` | nothing. Email + alert secrets are set by `setup-github-repo.ps1` |
-| `.github/FUNDING.yml` | **ask the user** which sponsor platform is active. If none, don't copy it |
+| `.github/FUNDING.yml` | copy by default (`github: [tanisheesh]`) on Portfolio, OSS/CLI, and Research repos; **omit** on Client Websites and Private Products |
 
 Keep any repo-specific custom workflows (e.g. `bench.yml`, `release-sdk*.yml`) untouched unless they use deprecated Node 20 actions.
 
@@ -203,9 +220,13 @@ Keep any repo-specific custom workflows (e.g. `bench.yml`, `release-sdk*.yml`) u
 
 - **Vercel app without `vercel.json` or security headers in `next.config.*`:** copy `stack-templates/vercel.json` to `<repo>/vercel.json` (merge if `vercel.json` already exists).
 - **Render service without `render.yaml`:** optionally copy and fill `stack-templates/render.yaml` if the user manages infra via Blueprint.
-- **Hosted portfolio web app missing footer or `/api/health` (skip personal footer on Client Websites):**
+- **Hosted portfolio web app missing footer, legal pages, error/404 shell, or `/api/health` (skip personal footer/Sponsors on Client Websites):**
   - Copy/adapt `stack-templates/health-route.ts` → `<repo>/src/app/api/health/route.ts` (or equivalent `GET /api/health` / `GET /health` in FastAPI/Flask/Express/Go) returning `200` (`{ status: "ok", ... }`) / `503` with `Cache-Control: no-store`.
-  - Copy/adapt `stack-templates/site-footer.tsx` → `<repo>/src/components/ui/site-footer.tsx` and wire it into the root layout (`© <currentYear> | Tanish Poddar — crafted with ❤` + real live `/api/health` check showing green `All Systems Functional` + optional `API Docs` link).
+  - Copy/adapt `stack-templates/site-footer.tsx` → `<repo>/src/components/ui/site-footer.tsx` and wire it into the root layout (`© <currentYear> | Tanish Poddar — crafted with ❤` + real live `/api/health` check showing green `All Systems Functional` + `Privacy` / `Terms` / `♥ Sponsor` + optional `API Docs` link).
+  - Copy/fill `stack-templates/not-found.tsx` → `<repo>/src/app/not-found.tsx` (real HTTP `404`), `stack-templates/error.tsx` → `<repo>/src/app/error.tsx`, `stack-templates/privacy-page.tsx` → `<repo>/src/app/privacy/page.tsx`, and `stack-templates/terms-page.tsx` → `<repo>/src/app/terms/page.tsx` (or framework equivalents).
+- **Public web app missing SEO & AI search baseline (see `guidelines/seo-guidelines.md` or run `/vibe-seo`):**
+  - Copy/fill `stack-templates/robots.ts` → `<repo>/src/app/robots.ts` (unblocks Googlebot + AI crawlers, links sitemap), `stack-templates/sitemap.ts` → `<repo>/src/app/sitemap.ts`, and `stack-templates/llms-route.ts` → `<repo>/src/app/llms.txt/route.ts`.
+  - Ensure `metadataBase`, per-page titles (`< 60` chars), descriptions (`150–160` chars), self-referencing canonicals, `1200×630` OG/Twitter card, single `<h1>`, and truthful JSON-LD (`SoftwareApplication` / `Person`) exist in server-rendered HTML.
 - **Web app / backend with API routes missing interactive OpenAPI docs:**
   - **Next.js App Router:** copy/fill `stack-templates/openapi-route.ts` → `<repo>/src/app/api/openapi.json/route.ts` and `stack-templates/api-docs-route.ts` → `<repo>/src/app/api-docs/route.ts` (zero extra deps, Scalar viewer).
   - **FastAPI:** ensure built-in `/docs` & `/openapi.json` have `title`, `description`, `contact` (`https://tanisheesh.in`), and typed response schemas.
@@ -300,19 +321,19 @@ If a credential is missing (and no local CLI fallback exists), **stop and tell t
 
 Check, then report to the user as a checklist:
 
-- [ ] `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `ACCESSIBILITY.md` (if UI repo), and `docs/PRD.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `SETUP.md`, `DEPLOY.md` (plus `USAGE.md` if CLI/SDK/API) exist, with no `{{` and no `<!--` left
+- [ ] `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `ACCESSIBILITY.md` (if UI repo), `CITATION.cff` + `.zenodo.json` (if Research repo), and `docs/PRD.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `SETUP.md`, `DEPLOY.md` (plus `USAGE.md` if CLI/SDK/API) exist, with no `{{` and no `<!--` left
   (`grep -rn "{{\|<!--" *.md docs/`)
-- [ ] README badges have zero inner whitespace inside `<a><img></a>` (no stray blue underlines), Line 1 has uniform `shields.io` status/license badges, and Line 2 has tech stack names with **no version numbers**
-- [ ] Hosted web apps expose `GET /api/health` (`200 ok`), dynamic portfolio footer (`© <year> | Tanish Poddar — crafted with ❤` + live `All Systems Functional`, exempt on Client Websites), and interactive `/api-docs` (or FastAPI `/docs`) when API routes exist
+- [ ] README badges have zero inner whitespace inside `<a><img></a>` (no stray blue underlines), Line 1 has uniform `shields.io` status/license/Sponsor badges, and Line 2 has tech stack names with **no version numbers**
+- [ ] Hosted web apps expose `GET /api/health` (`200 ok`), real HTTP `404` (`not-found.tsx`), `error.tsx`, `/privacy`, `/terms`, `robots.txt` (AI crawlers allowed), `sitemap.xml`, `/llms.txt`, dynamic portfolio footer (`© <year> | Tanish Poddar — crafted with ❤` + `♥ Sponsor` + live `All Systems Functional`, exempt on Client Websites), and interactive `/api-docs` (or FastAPI `/docs`) when API routes exist
 - [ ] Every generated Markdown doc ends with the author footer (name, website, LinkedIn, GitHub, email)
-- [ ] `.coderabbit.yaml`, `.editorconfig`, `.github/CODEOWNERS`, `labeler.yml`, PR/issue templates, `renovate.json`, and workflows (`ci`, `codeql`, `dependency-review`, `secret-scan`, `labeler`, `release`, `renovate`, `dependency-auto-merge`, `maintenance-report`) are configured
+- [ ] `.coderabbit.yaml`, `.editorconfig`, `.github/CODEOWNERS`, `.github/FUNDING.yml` (non-client/non-private), `labeler.yml`, PR/issue templates, `renovate.json`, and workflows (`ci`, `codeql`, `dependency-review`, `secret-scan`, `labeler`, `release`, `renovate`, `dependency-auto-merge`, `maintenance-report`) are configured
 - [ ] CI + test + security checks pass locally (or failures reported honestly to the user)
 - [ ] After push: CI, CodeQL, and Secret Scan are green on GitHub, and a manual run of "Maintenance report" succeeds
 - [ ] All README links resolve (docs files, live URL)
 - [ ] `.env.example` present, `.gitignore` covers env files, no secrets in `git diff --cached`
 - [ ] Commits follow `guidelines/commit-style.md`, not pushed yet
 - [ ] `setup-github-repo.ps1`, `setup-vercel-project.ps1` (if Vercel), and `setup-subdomain.ps1` output reported verbatim
-- [ ] List anything left for the user: CodeRabbit app install (if first repo), traction numbers, sponsor platform, missing mail/alert secrets, or code/UI/test gaps discovered in Step 1
+- [ ] List human post-launch items for the user: Google Search Console + Bing Webmaster Tools sitemap submission, Zenodo GitHub toggle + release tag (if Research repo), Launch directories tailored from `guidelines/launch-distribution.md`, CodeRabbit app install (if first repo), traction numbers, or code/UI/SEO/test gaps discovered in Step 1
 
 Report failures honestly with the exact error output. Don't mark a step done if it wasn't.
 
