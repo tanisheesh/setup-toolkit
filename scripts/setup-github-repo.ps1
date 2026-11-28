@@ -312,16 +312,24 @@ function Set-RepoSecrets($repoName) {
         "MAIL_USERNAME",
         "MAIL_PASSWORD",
         "ALERTS_TOKEN",
+        "ZENODO_TOKEN",
+        "BING_WEBMASTER_API_KEY",
         "GEMINI_API_KEY",
         "ANTHROPIC_API_KEY",
         "OPENAI_API_KEY"
     )
-    $optionalAi = @("GEMINI_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY")
+    $optionalSecrets = @(
+        "ZENODO_TOKEN",
+        "BING_WEBMASTER_API_KEY",
+        "GEMINI_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "OPENAI_API_KEY"
+    )
 
     foreach ($name in $secretNames) {
         $value = [Environment]::GetEnvironmentVariable($name)
         if (-not $value) {
-            if ($name -notin $optionalAi) {
+            if ($name -notin $optionalSecrets) {
                 Write-Host "    [Secrets]  $name not in env, skipped" -ForegroundColor Yellow
             }
             continue
@@ -331,6 +339,15 @@ function Set-RepoSecrets($repoName) {
             Write-Host "    [Secrets]  $name set" -ForegroundColor Green
         } else {
             Write-Host "    [Secrets]  $name ERROR (gh exit $code)" -ForegroundColor Red
+        }
+    }
+
+    $indexNowKey = [Environment]::GetEnvironmentVariable("INDEXNOW_KEY")
+    if ($indexNowKey) {
+        $env:GH_TOKEN = $GitHubToken
+        gh variable set INDEXNOW_KEY -b $indexNowKey -R "$Owner/$repoName" 2>&1 | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "    [Vars]     INDEXNOW_KEY set" -ForegroundColor Green
         }
     }
 
