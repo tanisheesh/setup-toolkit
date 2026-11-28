@@ -22,6 +22,8 @@
 
 All notable changes to **{{PROJECT_NAME}}** are documented here.
 
+This format is based on [Keep a Changelog](https://keepachangelog.com), and releases follow [Semantic Versioning](https://semver.org).
+
 ---
 
 ## [Unreleased]
