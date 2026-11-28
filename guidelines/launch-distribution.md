@@ -65,8 +65,8 @@ Shipping great code is half the job. Use this checklist when launching a public 
 For research prototypes, simulation engines, ML/geospatial pipelines, and open-hardware repos:
 
 1. Include **`CITATION.cff`** and **`.zenodo.json`** (both pre-populated with author `Tanish Poddar` and ORCID `0009-0008-3809-4192` from `repo-template/`).
-2. Enable the repository toggle once at [zenodo.org/account/settings/github](https://zenodo.org/account/settings/github/).
-3. Publish a GitHub Release (`git tag v1.0.0 && git push origin v1.0.0`) — `release.yml` creates the GitHub Release and Zenodo automatically archives the snapshot and mints a permanent **DOI** (`10.5281/zenodo.xxxxxxx`).
+2. Ensure `ZENODO_TOKEN` is set in `setup-toolkit/.env` (`setup-github-repo.ps1` syncs it automatically as a repo secret — zero manual Zenodo GitHub toggles required).
+3. Publish a GitHub Release (`git tag v1.0.0 && git push origin v1.0.0`) — `release.yml` creates the GitHub Release, automatically archives the release tarball via the Zenodo REST API (reusing the same concept record on subsequent versions), mints a permanent **DOI** (`10.5281/zenodo.xxxxxxx`), and appends the DOI link directly to the GitHub Release notes.
 4. Paste the minted DOI into `README.md` Line 1 (`DOI` badge) and link the work in your **ORCID** (`https://orcid.org/0009-0008-3809-4192`) & **Google Scholar** profiles.
 5. For papers/code artifacts, optionally cross-link on **Papers With Code** / **Hugging Face** (for models/datasets) or **JOSS** (Journal of Open Source Software) when mature.
 

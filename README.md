@@ -86,9 +86,10 @@ Open your coding agent inside `my-app/` and say:
 | [`guidelines/testing-guidelines.md`](guidelines/testing-guidelines.md) | 4-layer testing pyramid across Web/Playwright, Node/TS, Python, Go, Flutter/Dart, and CLIs |
 | [`guidelines/seo-guidelines.md`](guidelines/seo-guidelines.md) | Google + AI-search (ChatGPT/Perplexity/Gemini) checklist: SSR, `sitemap.xml`, `robots.txt` AI crawlers, real `404`, canonicals, JSON-LD, `/llms.txt`, and Search Console/Bing handoff |
 | [`guidelines/launch-distribution.md`](guidelines/launch-distribution.md) | Curated launch directories, Awesome-List PR targets, Show HN / Peerlist / Product Hunt playbooks, package registries, and Zenodo DOI archiving |
-| [`scripts/setup-github-repo.ps1`](scripts/setup-github-repo.ps1) | Sets metadata, squash-only merge rules, Secret Scanning + Push Protection, `Protect main` ruleset, labels, Secrets/Vars, and `Yantra [bot]` collaborator invite/accept |
+| [`scripts/setup-github-repo.ps1`](scripts/setup-github-repo.ps1) | Sets metadata, squash-only merge rules, Secret Scanning + Push Protection, `Protect main` ruleset, labels, Secrets/Vars (incl. `ZENODO_TOKEN`, `INDEXNOW_KEY`, `BING_WEBMASTER_API_KEY`), and `Yantra [bot]` collaborator invite/accept |
 | [`scripts/setup-vercel-project.ps1`](scripts/setup-vercel-project.ps1) | Auto-detects framework & Node version (incl. monorepo `RootDirectory`) and sets Vercel security, region (`bom1`), Fluid compute, and docs-ignore builds |
 | [`scripts/setup-subdomain.ps1`](scripts/setup-subdomain.ps1) | Wires `<sub>.tanisheesh.in` on **Vercel**, **Render**, **Railway**, **GitHub Pages**, or **Custom** targets via host APIs + GoDaddy CNAME |
+| [`scripts/setup-search-indexing.ps1`](scripts/setup-search-indexing.ps1) | Appends GoDaddy DNS TXT verification records safely and submits sitemaps/URLs to **IndexNow** (Bing + ChatGPT Search), **Bing Webmaster API**, and **Google Search Console API** |
 
 ---
 

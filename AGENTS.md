@@ -47,7 +47,8 @@
           dependency-review.yml           ← PR vulnerability & license gate
           secret-scan.yml                 ← Gitleaks secret detection
           labeler.yml                     ← auto-labels PRs by path
-          release.yml                     ← tag-based GitHub Release notes
+          release.yml                     ← tag-based GitHub Release notes + automatic Zenodo DOI minting
+          seo-ping.yml                    ← automatic IndexNow + Bing Webmaster indexing ping on deploy
           ai-review.yml                   ← optional BYOK AI PR reviewer (disabled unless ENABLE_AI_REVIEW=true)
           renovate.yml                    ← runs Renovate with custom bot user (BOT_TOKEN)
           dependency-auto-merge.yml       ← merges Renovate PRs once CI is green
@@ -62,6 +63,7 @@
       robots.ts                           → <repo>/src/app/robots.ts (Googlebot + AI crawlers + sitemap)
       sitemap.ts                          → <repo>/src/app/sitemap.ts (canonical dynamic sitemap)
       llms-route.ts                       → <repo>/src/app/llms.txt/route.ts (AI search markdown index)
+      indexnow-route.ts                   → <repo>/src/app/indexnow-key.txt/route.ts (Bing/ChatGPT IndexNow verification)
       not-found.tsx                       → <repo>/src/app/not-found.tsx (real HTTP 404 page)
       error.tsx                           → <repo>/src/app/error.tsx (graceful error boundary)
       privacy-page.tsx                    → <repo>/src/app/privacy/page.tsx (grounded Privacy Policy)
@@ -77,9 +79,10 @@
       seo-guidelines.md                   ← Google + AI search SEO & E-E-A-T rules (mandatory for public web apps)
       launch-distribution.md              ← OSS directories, Show HN, Peerlist, Awesome lists & Zenodo playbook
     scripts/
-      setup-github-repo.ps1               ← GitHub metadata, ruleset, labels, security, secrets
+      setup-github-repo.ps1               ← GitHub metadata, ruleset, labels, security, secrets (incl. Zenodo & IndexNow)
       setup-vercel-project.ps1            ← Vercel project runtime, security & region optimization
       setup-subdomain.ps1                 ← adds <sub>.tanisheesh.in on Vercel/Render + GoDaddy CNAME
+      setup-search-indexing.ps1           ← GoDaddy DNS TXT verify + IndexNow, Bing & Google Search Console sitemap submit
     .env                                  ← real API tokens. SECRET, gitignored (see Safety rules)
     .env.example                          ← key names only
   <repo>/                                 ← the repo you are setting up
@@ -208,7 +211,7 @@ Copy each file from `repo-template/` to the **same relative path** in the repo, 
 | `.coderabbit.yaml`, `.github/CODEOWNERS`, `PULL_REQUEST_TEMPLATE.md`, `ISSUE_TEMPLATE/*` | nothing (remove irrelevant `path_instructions` only if needed) |
 | `.github/labeler.yml` | adjust folder globs if repo uses non-standard dirs (e.g. `apps/web/**`, `apps/api/**`) |
 | `.github/workflows/ci.yml` | `CI_DIRS: "auto"` auto-discovers Node/Bun/pnpm, Python, Go, Flutter, and monorepo subdirs (`backend`, `frontend`, `sdk`, `proxy-go`, etc.). Override `CI_DIRS` only if needed, and add dummy build-time `env:` values if the build requires them |
-| `.github/workflows/codeql.yml`, `dependency-review.yml`, `secret-scan.yml`, `labeler.yml`, `release.yml`, `ai-review.yml` | auto-run on public repos; on private repos `setup-github-repo.ps1` sets `ENABLE_CODEQL` / `ENABLE_DEPENDENCY_REVIEW` if GHAS is enabled (otherwise report that they are unavailable). For org-owned repos, add `GITLEAKS_LICENSE` secret for `secret-scan.yml` |
+| `.github/workflows/codeql.yml`, `dependency-review.yml`, `secret-scan.yml`, `labeler.yml`, `release.yml`, `seo-ping.yml`, `ai-review.yml` | auto-run on public repos; `release.yml` automatically archives & mints Zenodo DOIs when `.zenodo.json` + `ZENODO_TOKEN` exist; `seo-ping.yml` automatically pings IndexNow + Bing when `INDEXNOW_KEY` is set. On private repos `setup-github-repo.ps1` sets `ENABLE_CODEQL` / `ENABLE_DEPENDENCY_REVIEW` if GHAS is enabled |
 | `.github/renovate.json`, `.github/workflows/renovate.yml` | nothing (auto-detects Node/Python/Docker/Actions; runs via `BOT_TOKEN` custom bot user). Remove any legacy `.github/dependabot.yml` or `.github/workflows/dependabot-auto-merge.yml` if present |
 | `.github/workflows/dependency-auto-merge.yml` | nothing (`AUTO_MERGE_MAJOR: "true"` merges every update that passes CI) |
 | `.github/workflows/maintenance-report.yml` | nothing. Email + alert secrets are set by `setup-github-repo.ps1` |
@@ -225,7 +228,7 @@ Keep any repo-specific custom workflows (e.g. `bench.yml`, `release-sdk*.yml`) u
   - Copy/adapt `stack-templates/site-footer.tsx` → `<repo>/src/components/ui/site-footer.tsx` and wire it into the root layout (`© <currentYear> | Tanish Poddar — crafted with ❤` + real live `/api/health` check showing green `All Systems Functional` + `Privacy` / `Terms` / `♥ Sponsor` + optional `API Docs` link).
   - Copy/fill `stack-templates/not-found.tsx` → `<repo>/src/app/not-found.tsx` (real HTTP `404`), `stack-templates/error.tsx` → `<repo>/src/app/error.tsx`, `stack-templates/privacy-page.tsx` → `<repo>/src/app/privacy/page.tsx`, and `stack-templates/terms-page.tsx` → `<repo>/src/app/terms/page.tsx` (or framework equivalents).
 - **Public web app missing SEO & AI search baseline (see `guidelines/seo-guidelines.md` or run `/vibe-seo`):**
-  - Copy/fill `stack-templates/robots.ts` → `<repo>/src/app/robots.ts` (unblocks Googlebot + AI crawlers, links sitemap), `stack-templates/sitemap.ts` → `<repo>/src/app/sitemap.ts`, and `stack-templates/llms-route.ts` → `<repo>/src/app/llms.txt/route.ts`.
+  - Copy/fill `stack-templates/robots.ts` → `<repo>/src/app/robots.ts` (unblocks Googlebot + AI crawlers, links sitemap), `stack-templates/sitemap.ts` → `<repo>/src/app/sitemap.ts`, `stack-templates/llms-route.ts` → `<repo>/src/app/llms.txt/route.ts`, and `stack-templates/indexnow-route.ts` → `<repo>/src/app/indexnow-key.txt/route.ts`.
   - Ensure `metadataBase`, per-page titles (`< 60` chars), descriptions (`150–160` chars), self-referencing canonicals, `1200×630` OG/Twitter card, single `<h1>`, and truthful JSON-LD (`SoftwareApplication` / `Person`) exist in server-rendered HTML.
 - **Web app / backend with API routes missing interactive OpenAPI docs:**
   - **Next.js App Router:** copy/fill `stack-templates/openapi-route.ts` → `<repo>/src/app/api/openapi.json/route.ts` and `stack-templates/api-docs-route.ts` → `<repo>/src/app/api-docs/route.ts` (zero extra deps, Scalar viewer).
@@ -313,6 +316,9 @@ Load credentials exactly as in Step 5, then run:
 & "<TOOLKIT>\scripts\setup-subdomain.ps1" -Subdomain "<SUBDOMAIN>" -Platform GitHubPages
 # OR
 & "<TOOLKIT>\scripts\setup-subdomain.ps1" -Subdomain "<SUBDOMAIN>" -Platform Custom -TargetHost "<CUSTOM_TARGET>"
+
+# Search engine indexing (IndexNow + Bing Webmaster + Google Search Console sitemap submit)
+& "<TOOLKIT>\scripts\setup-search-indexing.ps1" -SiteUrl "https://<SUBDOMAIN>.tanisheesh.in"
 ```
 
 If a credential is missing (and no local CLI fallback exists), **stop and tell the user which key is missing** instead of hanging.
