@@ -25,6 +25,7 @@
       CONTRIBUTING.md                     → <repo>/CONTRIBUTING.md
       SECURITY.md                         → <repo>/SECURITY.md
       CODE_OF_CONDUCT.md                  → <repo>/CODE_OF_CONDUCT.md
+      ACCESSIBILITY.md                    → <repo>/ACCESSIBILITY.md (web/UI repos only)
       CHANGELOG.md                        → <repo>/CHANGELOG.md
       .editorconfig                       → <repo>/.editorconfig
       .coderabbit.yaml                    → <repo>/.coderabbit.yaml
@@ -52,8 +53,12 @@
     stack-templates/                      ← conditional templates (copy only what matches the stack)
       vercel.json                         → <repo>/vercel.json (security headers)
       render.yaml                         → <repo>/render.yaml (Render blueprint)
+      site-footer.tsx                     → <repo>/src/components/ui/site-footer.tsx (dynamic copyright + live health)
+      health-route.ts                     → <repo>/src/app/api/health/route.ts (standard health JSON contract)
+      openapi-route.ts                    → <repo>/src/app/api/openapi.json/route.ts (OpenAPI 3.1 spec)
+      api-docs-route.ts                   → <repo>/src/app/api-docs/route.ts (Scalar interactive API docs)
       playwright.config.ts                → <repo>/playwright.config.ts
-      smoke.spec.ts                       → <repo>/tests/e2e/smoke.spec.ts (E2E + a11y + overflow)
+      smoke.spec.ts                       → <repo>/tests/e2e/smoke.spec.ts (E2E + a11y + health + footer)
     guidelines/
       commit-style.md                     ← commit message format (mandatory)
       dev-guidelines.md                   ← engineering, reusability & git rules (mandatory)
@@ -101,7 +106,8 @@ Read before writing anything:
 - API routes / handlers + UI components → check for:
   - **Code quality:** file sizes > 300 lines, `pages/` vs `app/`, dead code, `@ts-ignore`, empty `catch {}`
   - **Reusability:** duplicated UI/fetch blocks that belong in `components/ui/`, `hooks/`, or `lib/`
-  - **UI slop (if frontend exists):** generic gradients/glows, emoji headings, fake stats, missing loading/empty/error states, broken mobile layout
+  - **UI slop & site shell (if frontend exists):** generic gradients/glows, emoji headings, fake stats, missing loading/empty/error states, broken mobile layout, missing dynamic copyright footer (`© <year> | Tanish Poddar — crafted with ❤`) or missing live `/api/health` status check (exempt Client Websites)
+  - **API health & docs (if backend/API exists):** missing `GET /api/health` (or `/health`) route or missing interactive OpenAPI docs (`/api-docs` or FastAPI `/docs`)
   - **Security:** missing Zod/Pydantic validation, missing ownership/IDOR checks, `NEXT_PUBLIC_` secret leaks, unverified webhooks
   - **Testing:** existing unit/integration/E2E tests and gaps
 - `.env.example` or `process.env.*` / `os.environ` usages → required env vars
@@ -156,7 +162,12 @@ Copy each file from `repo-template/` to the **same relative path** in the repo, 
 6. **`AGENTS.md` (runtime):**
    - Keep `AGENTS.md` tailored to this repo's real stack (e.g. remove Python lines if pure TS, or TS/UI lines if pure Python CLI), and fill the exact `Verification Commands` (`lint`, `typecheck`, `build`, `test`) from `package.json` / `pyproject.toml`. (Do not create a separate `CLAUDE.md` in target repos — `AGENTS.md` is the single runtime contract.)
 7. **README:**
-   - Pick the logo from lucide.dev and inline its SVG paths. Keep only the stack badges that apply (including CI/CodeQL badges).
+   - Pick the logo from lucide.dev and inline its SVG paths.
+   - Keep the centered quick-link bar (`Live Demo · API Docs · Architecture · Setup · Decisions`) under the tagline (dropping links that don't apply).
+   - **Badges (strict 2-row format, zero blue-line bug):**
+     - ALWAYS write `<a href="..."><img ...></a>` on ONE line with ZERO spaces/newlines between `<a>`, `<img>`, and `</a>`.
+     - **Line 1:** uniform `shields.io` (`style=flat-square`) status & metadata badges only (`CI`, `CodeQL`, `License`, plus optional `pkg.go.dev`/`PyPI`/`npm` if published).
+     - **Line 2 (after `<br>`):** core tech stack actually used in this repo — **NEVER put version numbers on tech badges** (e.g. `Next.js`, `Python`, `FastAPI` — never `Next.js 16` or `Python 3.12`).
    - Keep it crisp and showcase-oriented (~130–160 rendered lines max; **no Quick Start / install walkthrough in `README.md`** — keep setup in `docs/SETUP.md` and end-user usage in `docs/USAGE.md`).
    - If the project has a UI / product demo, optionally generate a launch video with `/brag` (`brag-output/brag.mp4`) and embed it under **Demo** (recommended: drag-and-drop into GitHub to get a `user-attachments` inline video URL without bloating Git; or store a compact `< 5MB` `docs/assets/demo.mp4`). Otherwise drop the **Demo** section cleanly.
    - In the Docs table, keep only rows for files that exist.
@@ -167,7 +178,7 @@ Copy each file from `repo-template/` to the **same relative path** in the repo, 
    - `SETUP.md` & `DEPLOY.md`: include full env matrix, seed/test commands, troubleshooting matrix, live `curl` verification checks, zero-downtime migration notes, and incident playbooks.
    - `USAGE.md`: include **only** when the repo ships a CLI, SDK/library, or public API; delete it for standard web apps.
 9. **CHANGELOG.md:** build the first entry from `git log --oneline` using the emoji → section map in its comment. Use version `1.0.0` and today's date unless tags exist.
-10. **CONTRIBUTING.md / SECURITY.md / CODE_OF_CONDUCT.md:** fill placeholders (`project name`, `live URL`, real install/check commands, `.env` vs `.env.local`).
+10. **CONTRIBUTING.md / SECURITY.md / CODE_OF_CONDUCT.md / ACCESSIBILITY.md:** fill placeholders (`project name`, `live URL`, real install/check commands, `.env` vs `.env.local`, honest scope & accessibility limitations). Keep `ACCESSIBILITY.md` for repos with a UI; delete it for pure CLI/backend repos.
 11. If the repo has no `.env.example`, create one: variable **names** only, with empty values and a short comment on where to get each.
 12. Make sure `.gitignore` covers `.env`, `.env.local`, `.env.*.local`, and `brag-output/` (unless keeping raw `/brag` assets intentionally).
 
@@ -192,6 +203,13 @@ Keep any repo-specific custom workflows (e.g. `bench.yml`, `release-sdk*.yml`) u
 
 - **Vercel app without `vercel.json` or security headers in `next.config.*`:** copy `stack-templates/vercel.json` to `<repo>/vercel.json` (merge if `vercel.json` already exists).
 - **Render service without `render.yaml`:** optionally copy and fill `stack-templates/render.yaml` if the user manages infra via Blueprint.
+- **Hosted portfolio web app missing footer or `/api/health` (skip personal footer on Client Websites):**
+  - Copy/adapt `stack-templates/health-route.ts` → `<repo>/src/app/api/health/route.ts` (or equivalent `GET /api/health` / `GET /health` in FastAPI/Flask/Express/Go) returning `200` (`{ status: "ok", ... }`) / `503` with `Cache-Control: no-store`.
+  - Copy/adapt `stack-templates/site-footer.tsx` → `<repo>/src/components/ui/site-footer.tsx` and wire it into the root layout (`© <currentYear> | Tanish Poddar — crafted with ❤` + real live `/api/health` check showing green `All Systems Functional` + optional `API Docs` link).
+- **Web app / backend with API routes missing interactive OpenAPI docs:**
+  - **Next.js App Router:** copy/fill `stack-templates/openapi-route.ts` → `<repo>/src/app/api/openapi.json/route.ts` and `stack-templates/api-docs-route.ts` → `<repo>/src/app/api-docs/route.ts` (zero extra deps, Scalar viewer).
+  - **FastAPI:** ensure built-in `/docs` & `/openapi.json` have `title`, `description`, `contact` (`https://tanisheesh.in`), and typed response schemas.
+  - **Express / Flask / Go:** expose `/openapi.json` + `/api-docs` (Scalar or Swagger UI) following `guidelines/dev-guidelines.md`. *(Skip on pure static client-only apps; auth-gate on Private/Client repos unless requested.)*
 - **Web frontend without E2E tests:** propose/add `stack-templates/playwright.config.ts` → `<repo>/playwright.config.ts` and `stack-templates/smoke.spec.ts` → `<repo>/tests/e2e/smoke.spec.ts` (replacing `webServer.command` and checking dependencies `@playwright/test` + `@axe-core/playwright`).
 
 **Before committing, make CI pass locally:** run the exact lint, format, typecheck, build, and test commands `ci.yml` would run. If `coderabbit` CLI is installed locally (`coderabbit --version`), optionally run `coderabbit review --agent --uncommitted` (or `--base main`) before opening a PR. If an existing check fails, report it honestly — never "fix" it by deleting tests or checks.
@@ -282,8 +300,10 @@ If a credential is missing (and no local CLI fallback exists), **stop and tell t
 
 Check, then report to the user as a checklist:
 
-- [ ] `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md` and `docs/PRD.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `SETUP.md`, `DEPLOY.md` (plus `USAGE.md` if CLI/SDK/API) exist, with no `{{` and no `<!--` left
+- [ ] `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `ACCESSIBILITY.md` (if UI repo), and `docs/PRD.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `SETUP.md`, `DEPLOY.md` (plus `USAGE.md` if CLI/SDK/API) exist, with no `{{` and no `<!--` left
   (`grep -rn "{{\|<!--" *.md docs/`)
+- [ ] README badges have zero inner whitespace inside `<a><img></a>` (no stray blue underlines), Line 1 has uniform `shields.io` status/license badges, and Line 2 has tech stack names with **no version numbers**
+- [ ] Hosted web apps expose `GET /api/health` (`200 ok`), dynamic portfolio footer (`© <year> | Tanish Poddar — crafted with ❤` + live `All Systems Functional`, exempt on Client Websites), and interactive `/api-docs` (or FastAPI `/docs`) when API routes exist
 - [ ] Every generated Markdown doc ends with the author footer (name, website, LinkedIn, GitHub, email)
 - [ ] `.coderabbit.yaml`, `.editorconfig`, `.github/CODEOWNERS`, `labeler.yml`, PR/issue templates, `renovate.json`, and workflows (`ci`, `codeql`, `dependency-review`, `secret-scan`, `labeler`, `release`, `renovate`, `dependency-auto-merge`, `maintenance-report`) are configured
 - [ ] CI + test + security checks pass locally (or failures reported honestly to the user)

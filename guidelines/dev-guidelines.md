@@ -77,7 +77,34 @@ src/
 
 ---
 
-## 5. Commits, Branches & Pull Requests
+## 5. Standard Health Endpoint & Interactive API Docs
+
+Every hosted web app or backend service must expose a machine-readable health route, and every service with API endpoints must expose interactive OpenAPI documentation:
+
+### Health Endpoint (`GET /api/health` or `GET /health`)
+- Return HTTP `200` when healthy and `503` when a backing dependency fails, with `Cache-Control: no-store`:
+  ```json
+  { "status": "ok", "service": "<repo-slug>", "uptimeSeconds": 120, "timestamp": "...", "checks": { "app": "ok" } }
+  ```
+- Ping DB/cache dependencies with a strict bounded timeout (`<= 2s`). Never leak secrets, connection strings, or stack traces.
+- Starter template for Next.js App Router: `stack-templates/health-route.ts`.
+
+### Interactive API Docs (`/api-docs` or `/docs`)
+Expose live OpenAPI documentation + JSON spec whenever the app has backend/API routes (skip empty API docs on pure static client-only apps):
+
+| Stack | Docs URL | Spec URL | Standard Implementation |
+|---|---|---|---|
+| **FastAPI (Python)** | `/docs` *(built-in)* | `/openapi.json` *(built-in)* | Configure `title`, `description`, `contact` (`https://tanisheesh.in`), tags, and typed Pydantic response models |
+| **Next.js App Router** | `/api-docs` | `/api/openapi.json` | Copy `stack-templates/openapi-route.ts` + `stack-templates/api-docs-route.ts` (Scalar viewer, zero extra deps) |
+| **Express (Node/TS)** | `/api-docs` | `/openapi.json` | `@scalar/express-api-reference` or `swagger-ui-express` + `swagger-jsdoc` |
+| **Flask (Python)** | `/api-docs` | `/openapi.json` | `flasgger` / `flask-smorest` or `/openapi.json` + standalone Scalar HTML viewer |
+| **Go (`net/http` / `gin`)** | `/api-docs` | `/openapi.json` | Embed `openapi.json` via `//go:embed` + Scalar HTML handler (or `swaggo`) |
+
+- **Security:** Public on portfolio/demo APIs with `BearerAuth` / `ApiKeyAuth` schemes declared (never pre-fill credentials). Gate behind auth or dev-only on `Private Product` / `Client Website` repos unless public API docs are explicitly required.
+
+---
+
+## 6. Commits, Branches & Pull Requests
 
 1. **Atomic commits:** Split work into logical, reviewable units following [commit-style.md](commit-style.md). Avoid giant `"update"` commits.
 2. **Secrets stay out of Git:** Never commit `.env*` files. Every new env var goes into `.env.example` with an empty value and source comment.
@@ -86,7 +113,7 @@ src/
 
 ---
 
-## 6. Git & Production Safety
+## 7. Git & Production Safety
 
 > ⚠️ **No force-push or `git reset --hard` on `main`.** Use feature branches/forks for history rewrites.
 

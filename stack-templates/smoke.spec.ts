@@ -46,4 +46,22 @@ test.describe("smoke, layout, and accessibility", () => {
       expect(serverErrors).toEqual([]);
     });
   }
+
+  test("health endpoint returns 200 ok", async ({ request }) => {
+    const res = await request.get("/api/health");
+    expect(res.status()).toBe(200);
+    const body = (await res.json()) as { status?: string };
+    expect(["ok", "healthy"]).toContain(body.status);
+  });
+
+  // Portfolio sites: verify dynamic copyright footer and live health status.
+  // Remove or adapt this test for Client Websites with custom client footers.
+  test("footer renders dynamic year, author link, and live status", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const footer = page.locator("footer");
+    await expect(footer).toBeVisible();
+    await expect(footer).toContainText(String(new Date().getFullYear()));
+    await expect(footer.locator('a[href^="https://tanisheesh.in"]')).toBeVisible();
+    await expect(footer).toContainText(/All Systems Functional/i);
+  });
 });

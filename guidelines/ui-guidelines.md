@@ -64,10 +64,22 @@ Every async view, list, table, or detail panel **must** explicitly handle all 4 
 
 ---
 
-## 4. Visual Verification Loop
+## 4. Standard Hosted Site Footer & Live Health Status
+
+Every hosted portfolio web app (except `Client Website` repos, which preserve client branding) must include a clean, consistent footer (`stack-templates/site-footer.tsx`):
+
+- **Dynamic copyright & author link:** `© <currentYear> | Tanish Poddar — crafted with ❤` where `<currentYear>` is computed dynamically via `new Date().getFullYear()` (never hardcoded) and `Tanish Poddar` links to `https://tanisheesh.in` (`target="_blank" rel="noopener noreferrer"`).
+- **Real live health indicator (never fake green):** Poll `GET /api/health` (or backend `/health`) on mount with `cache: "no-store"` and a 5s timeout:
+  - Green dot + **`All Systems Functional`** (linking to the health route) **only** when HTTP `200` and `status` is `"ok"` or `"healthy"`.
+  - Neutral dot + `Checking status...` while loading; amber dot + `System Degraded` on failure/timeout.
+- **Optional API Docs link:** If the app exposes interactive API docs (`/api-docs` or `/docs`), show a subtle `API Docs` link right beside the status indicator.
+
+---
+
+## 5. Visual Verification Loop
 
 Before marking any UI task complete:
-1. Run the Playwright smoke + `@axe-core/playwright` check (`375px` and `1280px`).
+1. Run the Playwright smoke + `@axe-core/playwright` check (`375px` and `1280px`), confirming `GET /api/health` returns `200` and the footer renders the current year + live status.
 2. Confirm **0 console errors**, **0 uncaught page errors**, **0 broken images**, and **0 accessibility violations**.
 3. If browser/screenshot tooling is available, visually inspect rendered screenshots for alignment, contrast, truncation, and AI-slop regression.
 

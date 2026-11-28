@@ -56,14 +56,16 @@ Follow these rules strictly on every file you create or modify in **{{PROJECT_NA
   - No dead buttons (`onClick={() => {}}`) or `window.alert()`.
 - **Design discipline:** Stick to the repo's CSS variables / Tailwind tokens (1 brand accent + clean neutrals + `1px` borders), consistent `lucide-react` icons, and `tabular-nums` on numeric columns/metrics.
 - **Mandatory 4 states:** Every async view/list/table must handle **Loading** (layout-matched skeleton), **Empty** (actionable CTA), **Error** (clear retry banner), and **Populated**.
-- **Accessibility & responsiveness:** Semantic HTML (`<button>`, `<label>`, `<main>`), visible `focus-visible` rings, WCAG AA contrast, zero horizontal scroll at `375px` and `1280px`.
+- **Standard hosted footer (portfolio web apps):** Include a dynamic copyright footer `© <currentYear> | Tanish Poddar — crafted with ❤` (`Tanish Poddar` linked to `https://tanisheesh.in`, computed via `new Date().getFullYear()`), a real live `/api/health` check rendering a green `All Systems Functional` indicator when `200 ok` (or honest degraded fallback — never hardcoded green), and an `API Docs` link when API docs exist. *(Omit personal footer on client websites.)*
+- **Accessibility & responsiveness:** Semantic HTML (`<button>`, `<label>`, `<main>`, `<footer>`), visible `focus-visible` rings, WCAG AA contrast, zero horizontal scroll at `375px` and `1280px`.
 
 ---
 
-## 4. Security Rules
+## 4. Security & Service Contract Rules
 
 - **Boundary validation:** Validate every API body, query, param, server action, and webhook payload with Zod/Pydantic before touching DB or business logic. Explicitly pick fields on DB writes (no mass assignment).
 - **Auth + IDOR protection:** Always check both authentication **and** resource ownership/role (`where: { id, userId }`), failing closed (`401`/`403`).
+- **Health & API docs:** Expose `GET /api/health` (or `/health`) returning `200` (`{ status: "ok", ... }`) / `503` with `Cache-Control: no-store` and no leaked secrets. When backend API routes exist, keep interactive OpenAPI docs up to date at `/api-docs` (or FastAPI `/docs`) + `/openapi.json` whenever routes change.
 - **Secrets isolation:** Never expose server keys via `NEXT_PUBLIC_` or `VITE_`. Never commit `.env*` files; document new vars in `.env.example` with empty values. Never log tokens, cookies, or credentials.
 - **Webhooks & SSRF:** Verify webhook HMAC-SHA256 signatures with `crypto.timingSafeEqual` over the raw body. Validate external URLs against SSRF (HTTPS only, block private/loopback/link-local IPs).
 - **LLM safety (if applicable):** Delimit untrusted user/external input from system prompts, enforce `max_tokens` + timeouts, and validate JSON responses with Zod/Pydantic with graceful fallback.
