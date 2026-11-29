@@ -285,13 +285,21 @@ Get-Content $cred | Where-Object { $_ -match '^\s*([A-Z_]+)\s*=\s*(.+)$' } |
   -Topics "problem-tag","use-case","curated-hub","delivery-form","niche-engine"
 ```
 
-Add `-StrictRuleset` if the user wants strict PR-only merges without admin bypass. Omit `-Homepage` if there's no live URL.
+Add `-StrictRuleset` for strict PR-only merges without admin bypass, `-EnableDiscussions` for flagship OSS Q&A/Discussions, or `-SkipSponsorships` on Client Websites / Private Products. Omit `-Homepage` if there's no live URL.
 
 The script configures:
-- Description, homepage, topics, squash-only merge, auto-delete head branches, wiki off
-- Dependabot alerts, private vulnerability reporting, Secret Scanning + Push Protection (and disables `dependabot[bot]` PRs when `BOT_TOKEN` is set so Renovate's custom bot handles updates cleanly)
-- `"Protect main"` branch ruleset (`ci` required, linear history, no force-push/deletion)
+- Description, homepage, topics, squash-only merge (`PR_TITLE` + `PR_BODY`), auto-delete head branches, wiki & empty Projects tab off, immutable releases on, and Sponsorships enabled on public repos
+- Dependabot alerts, private vulnerability reporting, Secret Scanning + Push Protection + non-provider patterns + validity checks (and disables `dependabot[bot]` PRs when `BOT_TOKEN` is set so Renovate's custom bot handles updates cleanly)
+- Least-privilege Actions workflow token (`default_workflow_permissions = "read"`, PR approvals disabled)
+- `"Protect main"` branch ruleset (`ci` + CodeQL high/critical required on public repos, linear history, no force-push/deletion) + `"Protect release tags"` ruleset (`v*` tags protected from deletion/overwrite)
 - Standard labels + `MAIL_USERNAME`, `MAIL_PASSWORD`, `ALERTS_TOKEN`, `BOT_TOKEN`, `BOT_USERNAME`, `ZENODO_TOKEN`, `BING_WEBMASTER_API_KEY`, `INDEXNOW_KEY` (plus optional `REPORT_EMAIL` / AI keys if filled in `.env`) and auto-invites/accepts the bot collaborator
+
+**GitHub UI-Only Polish (no public GitHub API — set via About ⚙️ / Settings or browser handoff):**
+- **Include in the home page (About ⚙️):**
+  - `Releases`: **ON** only if cutting semver releases / Zenodo DOIs; **OFF** otherwise.
+  - `Packages`: **ON** only if publishing GHCR Docker images / packages (`Dockerfile` present); **OFF** otherwise.
+  - `Deployments`: **ON** if deployed on Vercel or GitHub Pages; **OFF** if undeployed or Render/Streamlit.
+- **Social preview (`Settings → General → Social preview`):** Upload a custom `1280×640px` branded preview card for flagship repos before launching on Show HN, X, LinkedIn, or Peerlist.
 
 Run this **after** the user has pushed, since the repo must exist on GitHub.
 

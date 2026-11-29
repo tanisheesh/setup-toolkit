@@ -6,10 +6,11 @@
 # setup-github-repo.ps1
 # Configures ONE GitHub repo:
 #   • description, homepage URL, topics
-#   • clean merge settings (squash-only, auto-delete branches, no wiki)
+#   • clean merge & feature settings (squash-only w/ PR title+body, auto-delete branches, wiki & projects off, immutable releases, sponsorships on)
 #   • Dependabot alerts + private vulnerability reporting (disables Dependabot PRs when BOT_TOKEN is set)
-#   • Secret scanning + push protection (where supported by repo tier)
-#   • Branch ruleset on default branch (ci required, no force-push/deletion)
+#   • Secret scanning + push protection + non-provider patterns + validity checks (where supported by repo tier)
+#   • Least-privilege Actions workflow token (default read, cannot approve PRs)
+#   • Branch ruleset on default branch (ci required, CodeQL gate on public repos, no force-push/deletion) + release tag protection (`v*`)
 #   • Standard repository labels (security, docs, tests, frontend, backend, etc.)
 #   • Actions secrets & vars (MAIL_USERNAME, MAIL_PASSWORD, ALERTS_TOKEN, BOT_TOKEN, ZENODO_TOKEN, BING_WEBMASTER_API_KEY, INDEXNOW_KEY, optional AI keys)
 #
@@ -27,6 +28,8 @@ param(
     [string]$Owner = "tanisheesh",
     [string]$GitHubToken = $env:GITHUB_TOKEN,
     [switch]$StrictRuleset,
+    [switch]$EnableDiscussions,
+    [switch]$SkipSponsorships,
     [switch]$SkipRepoSettings,
     [switch]$SkipSecurity,
     [switch]$SkipRuleset,
@@ -86,23 +89,51 @@ function Update-RepoMeta($repoName, $homepageUrl, $desc) {
 
     if (-not $SkipRepoSettings) {
         $body.allow_squash_merge = $true
+        $body.squash_merge_commit_title = "PR_TITLE"
+        $body.squash_merge_commit_message = "PR_BODY"
         $body.allow_merge_commit = $false
         $body.allow_rebase_merge = $false
         $body.delete_branch_on_merge = $true
         $body.allow_auto_merge = $true
         $body.allow_update_branch = $true
         $body.has_wiki = $false
+        $body.has_projects = $false
+        $body.has_discussions = [bool]$EnableDiscussions
     }
 
+    $repoInfo = $null
     try {
-        Invoke-RestMethod -Method PATCH -Uri $uri -Headers (Get-Headers) -Body ($body | ConvertTo-Json -Depth 5) | Out-Null
+        $repoInfo = Invoke-RestMethod -Method PATCH -Uri $uri -Headers (Get-Headers) -Body ($body | ConvertTo-Json -Depth 5)
         if ($SkipRepoSettings) {
             Write-Host "    [Meta]     Description + homepage set" -ForegroundColor Green
         } else {
-            Write-Host "    [Meta]     Description, homepage + merge settings updated" -ForegroundColor Green
+            $discLabel = if ($EnableDiscussions) { "discussions on" } else { "wiki/projects off" }
+            Write-Host "    [Meta]     Description, homepage + merge settings updated ($discLabel)" -ForegroundColor Green
         }
     } catch {
         Write-Host "    [Meta]     ERROR: $(Get-ApiErrorMessage $_)" -ForegroundColor Red
+    }
+
+    if (-not $SkipRepoSettings) {
+        try {
+            Invoke-RestMethod -Method PUT -Uri "$uri/immutable-releases" -Headers (Get-Headers) | Out-Null
+            Write-Host "    [Releases] Immutable releases enabled" -ForegroundColor Green
+        } catch {
+            Write-Host "    [Releases] Immutable releases skipped: $(Get-ApiErrorMessage $_)" -ForegroundColor Yellow
+        }
+
+        if (-not $SkipSponsorships -and $repoInfo -and $repoInfo.private -eq $false -and $repoInfo.node_id) {
+            try {
+                $gqlBody = @{
+                    query     = 'mutation($id: ID!) { updateRepository(input: { repositoryId: $id, hasSponsorshipsEnabled: true }) { repository { name } } }'
+                    variables = @{ id = $repoInfo.node_id }
+                } | ConvertTo-Json -Depth 5
+                Invoke-RestMethod -Method POST -Uri "https://api.github.com/graphql" -Headers (Get-Headers) -Body $gqlBody | Out-Null
+                Write-Host "    [Meta]     Sponsorships enabled" -ForegroundColor Green
+            } catch {
+                Write-Host "    [Meta]     Sponsorships toggle skipped: $(Get-ApiErrorMessage $_)" -ForegroundColor Yellow
+            }
+        }
     }
 }
 
@@ -158,8 +189,41 @@ function Enable-RepoSecurity($repoName) {
         } catch {}
     }
 
-    # Secret scanning + push protection (available on all public repos)
+    # Secret scanning + push protection + non-provider patterns + validity checks (fallback cascade by repo tier)
     $secPayloads = @(
+        @{
+            Label = "Secret scanning + push protection + non-provider patterns + validity checks + AI detection"
+            Body  = @{
+                security_and_analysis = @{
+                    secret_scanning                      = @{ status = "enabled" }
+                    secret_scanning_push_protection      = @{ status = "enabled" }
+                    secret_scanning_non_provider_patterns = @{ status = "enabled" }
+                    secret_scanning_validity_checks      = @{ status = "enabled" }
+                    secret_scanning_ai_detection         = @{ status = "enabled" }
+                }
+            }
+        },
+        @{
+            Label = "Secret scanning + push protection + non-provider patterns + validity checks"
+            Body  = @{
+                security_and_analysis = @{
+                    secret_scanning                      = @{ status = "enabled" }
+                    secret_scanning_push_protection      = @{ status = "enabled" }
+                    secret_scanning_non_provider_patterns = @{ status = "enabled" }
+                    secret_scanning_validity_checks      = @{ status = "enabled" }
+                }
+            }
+        },
+        @{
+            Label = "Secret scanning + push protection + non-provider patterns"
+            Body  = @{
+                security_and_analysis = @{
+                    secret_scanning                      = @{ status = "enabled" }
+                    secret_scanning_push_protection      = @{ status = "enabled" }
+                    secret_scanning_non_provider_patterns = @{ status = "enabled" }
+                }
+            }
+        },
         @{
             Label = "Secret scanning + push protection + AI detection"
             Body  = @{
@@ -195,9 +259,38 @@ function Enable-RepoSecurity($repoName) {
     }
 }
 
+function Sync-ActionsPermissions($repoName) {
+    $uri = "https://api.github.com/repos/$Owner/$([uri]::EscapeDataString($repoName))/actions/permissions/workflow"
+    $body = @{
+        default_workflow_permissions     = "read"
+        can_approve_pull_request_reviews = $false
+    } | ConvertTo-Json
+    try {
+        Invoke-RestMethod -Method PUT -Uri $uri -Headers (Get-Headers) -Body $body | Out-Null
+        Write-Host "    [Actions]  Default GITHUB_TOKEN set to read-only (PR approvals disabled)" -ForegroundColor Green
+    } catch {
+        Write-Host "    [Actions]  Workflow permissions skipped: $(Get-ApiErrorMessage $_)" -ForegroundColor Yellow
+    }
+}
+
 function Sync-RepoRuleset($repoName) {
-    $base = "https://api.github.com/repos/$Owner/$([uri]::EscapeDataString($repoName))/rulesets"
+    $repoUri = "https://api.github.com/repos/$Owner/$([uri]::EscapeDataString($repoName))"
+    $base = "$repoUri/rulesets"
     $rulesetName = "Protect main"
+    $tagRulesetName = "Protect release tags"
+
+    $allowCodeScanningRule = $false
+    try {
+        $rInfo = Invoke-RestMethod -Method GET -Uri $repoUri -Headers (Get-Headers)
+        $ghasOn = ($rInfo.security_and_analysis.advanced_security.status -eq "enabled") -or
+                  ($rInfo.security_and_analysis.code_security.status -eq "enabled")
+        if ($rInfo.private -eq $false -or $ghasOn) {
+            try {
+                Invoke-RestMethod -Method GET -Uri "$repoUri/contents/.github/workflows/codeql.yml" -Headers (Get-Headers) | Out-Null
+                $allowCodeScanningRule = $true
+            } catch {}
+        }
+    } catch {}
 
     $bypassActors = @()
     if (-not $StrictRuleset) {
@@ -211,7 +304,47 @@ function Sync-RepoRuleset($repoName) {
         )
     }
 
-    $payload = @{
+    $baseRules = @(
+        @{ type = "deletion" },
+        @{ type = "non_fast_forward" },
+        @{ type = "required_linear_history" },
+        @{
+            type       = "pull_request"
+            parameters = @{
+                allowed_merge_methods            = @("squash")
+                dismiss_stale_reviews_on_push    = $true
+                require_code_owner_review        = $false
+                require_last_push_approval       = $false
+                required_approving_review_count  = 0
+                required_review_thread_resolution = $false
+            }
+        },
+        @{
+            type       = "required_status_checks"
+            parameters = @{
+                do_not_enforce_on_create             = $false
+                strict_required_status_checks_policy = $false
+                required_status_checks               = @(
+                    @{ context = "ci" }
+                )
+            }
+        }
+    )
+
+    $codeScanningRule = @{
+        type       = "code_scanning"
+        parameters = @{
+            code_scanning_tools = @(
+                @{
+                    alerts_threshold          = "errors"
+                    security_alerts_threshold = "high_or_higher"
+                    tool                      = "CodeQL"
+                }
+            )
+        }
+    }
+
+    $payloadBase = @{
         name          = $rulesetName
         target        = "branch"
         enforcement   = "active"
@@ -222,45 +355,69 @@ function Sync-RepoRuleset($repoName) {
                 exclude = @()
             }
         }
+        rules         = $baseRules
+    }
+
+    $tagPayload = @{
+        name          = $tagRulesetName
+        target        = "tag"
+        enforcement   = "active"
+        bypass_actors = $bypassActors
+        conditions    = @{
+            ref_name = @{
+                include = @("refs/tags/v*")
+                exclude = @()
+            }
+        }
         rules         = @(
             @{ type = "deletion" },
-            @{ type = "non_fast_forward" },
-            @{ type = "required_linear_history" },
-            @{
-                type       = "pull_request"
-                parameters = @{
-                    allowed_merge_methods            = @("squash")
-                    dismiss_stale_reviews_on_push    = $true
-                    require_code_owner_review        = $false
-                    require_last_push_approval       = $false
-                    required_approving_review_count  = 0
-                    required_review_thread_resolution = $false
-                }
-            },
-            @{
-                type       = "required_status_checks"
-                parameters = @{
-                    do_not_enforce_on_create             = $false
-                    strict_required_status_checks_policy = $false
-                    required_status_checks               = @(
-                        @{ context = "ci" }
-                    )
-                }
-            }
+            @{ type = "update" }
         )
     }
 
     try {
-        $existing = Invoke-RestMethod -Method GET -Uri $base -Headers (Get-Headers)
+        $existing = @(Invoke-RestMethod -Method GET -Uri $base -Headers (Get-Headers))
         $match = $existing | Where-Object { $_.name -eq $rulesetName } | Select-Object -First 1
-        $json = $payload | ConvertTo-Json -Depth 10
 
-        if ($match) {
-            Invoke-RestMethod -Method PUT -Uri "$base/$($match.id)" -Headers (Get-Headers) -Body $json | Out-Null
-            Write-Host "    [Ruleset]  Updated '$rulesetName' (CI required, squash-only, no force-push)" -ForegroundColor Green
-        } else {
-            Invoke-RestMethod -Method POST -Uri $base -Headers (Get-Headers) -Body $json | Out-Null
-            Write-Host "    [Ruleset]  Created '$rulesetName' (CI required, squash-only, no force-push)" -ForegroundColor Green
+        $appliedBranch = $false
+        $attempts = @()
+        if ($allowCodeScanningRule) {
+            $withScan = $payloadBase.Clone()
+            $withScan.rules = $baseRules + @($codeScanningRule)
+            $attempts += @{ Payload = $withScan; Desc = "CI + CodeQL high/critical required, squash-only, no force-push" }
+        }
+        $attempts += @{ Payload = $payloadBase; Desc = "CI required, squash-only, no force-push" }
+
+        foreach ($att in $attempts) {
+            try {
+                $json = $att.Payload | ConvertTo-Json -Depth 10
+                if ($match) {
+                    Invoke-RestMethod -Method PUT -Uri "$base/$($match.id)" -Headers (Get-Headers) -Body $json | Out-Null
+                    Write-Host "    [Ruleset]  Updated '$rulesetName' ($($att.Desc))" -ForegroundColor Green
+                } else {
+                    Invoke-RestMethod -Method POST -Uri $base -Headers (Get-Headers) -Body $json | Out-Null
+                    Write-Host "    [Ruleset]  Created '$rulesetName' ($($att.Desc))" -ForegroundColor Green
+                }
+                $appliedBranch = $true
+                break
+            } catch {}
+        }
+        if (-not $appliedBranch) {
+            Write-Host "    [Ruleset]  WARN: Could not sync '$rulesetName'" -ForegroundColor Yellow
+        }
+
+        $tagMatch = $existing | Where-Object { $_.name -eq $tagRulesetName } | Select-Object -First 1
+        $tagJson = $tagPayload | ConvertTo-Json -Depth 10
+        try {
+            if ($tagMatch) {
+                Invoke-RestMethod -Method PUT -Uri "$base/$($tagMatch.id)" -Headers (Get-Headers) -Body $tagJson | Out-Null
+                Write-Host "    [Ruleset]  Updated '$tagRulesetName' (protects v* tags from delete/update)" -ForegroundColor Green
+            } else {
+                Invoke-RestMethod -Method POST -Uri $base -Headers (Get-Headers) -Body $tagJson | Out-Null
+                Write-Host "    [Ruleset]  Created '$tagRulesetName' (protects v* tags from delete/update)" -ForegroundColor Green
+            }
+        } catch {
+            Write-Host "    [Ruleset]  Tag ruleset skipped: $(Get-ApiErrorMessage $_)" -ForegroundColor Yellow
         }
     } catch {
         Write-Host "    [Ruleset]  Skipped/WARN: $(Get-ApiErrorMessage $_)" -ForegroundColor Yellow
@@ -461,7 +618,7 @@ Write-Host "`n━━━ $Owner/$Repo ━━━`n" -ForegroundColor Cyan
 
 Update-RepoMeta $Repo $Homepage $Description
 if ($Topics.Count -gt 0) { Update-RepoTopics $Repo $Topics }
-if (-not $SkipSecurity)  { Enable-RepoSecurity $Repo; Sync-PrivateScanVars $Repo }
+if (-not $SkipSecurity)  { Enable-RepoSecurity $Repo; Sync-ActionsPermissions $Repo; Sync-PrivateScanVars $Repo }
 if (-not $SkipRuleset)   { Sync-RepoRuleset $Repo }
 if (-not $SkipLabels)    { Sync-RepoLabels $Repo }
 if (-not $SkipSecrets)   { Set-RepoSecrets $Repo; Sync-DependencyBot $Repo }
