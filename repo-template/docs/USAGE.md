@@ -68,9 +68,9 @@ Expected output:
 
 ## 5. Rate Limits, Pagination & Quotas
 
-- **Rate limit:** {{e.g. `30 req/min` per key/IP; returns `429` with `Retry-After` header}}.
-- **Pagination:** {{e.g. Cursor-based (`?cursor=<token>&limit=20`, max `50`)}}.
-- **Payload & timeout limits:** {{e.g. Max body `1MB`; request timeout `30s`}}.
+- **Rate limit:** {{e.g. `30 req/min` per key/IP; returns `429` with `Retry-After` header.}}
+- **Pagination:** {{e.g. Cursor-based (`?cursor=<token>&limit=20`, max `50`).}}
+- **Payload & timeout limits:** {{e.g. Max body `1MB`; request timeout `30s`.}}
 
 ---
 

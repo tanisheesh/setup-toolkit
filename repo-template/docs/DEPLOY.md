@@ -23,8 +23,8 @@ For local development, see [SETUP.md](SETUP.md).
 
 | Component | Host / Service | Region & Runtime | Configured Limits / Quotas |
 |---|---|---|---|
-| {{Web app}} | {{Vercel}} | {{e.g. `bom1` · Node 22.x · Fluid}} | {{e.g. 30s function timeout · sourcemaps protected}} |
-| {{API / worker}} | {{Render}} | {{e.g. Singapore · Python 3.12}} | {{e.g. Free tier sleeps after 15m idle (~30s cold start)}} |
+| {{Web app}} | {{Vercel}} | {{e.g. `bom1` · Node.js · Fluid}} | {{e.g. 30s function timeout · sourcemaps protected}} |
+| {{API / worker}} | {{Render}} | {{e.g. Singapore · Python}} | {{e.g. Free tier sleeps after 15m idle (~30s cold start)}} |
 | {{Database}} | {{Neon / Supabase}} | {{e.g. ap-south-1 / us-east-1}} | {{e.g. Pooled connection URL · max 100 conns}} |
 | {{Cache / ratelimit}} | {{Upstash Redis}} | {{e.g. Global / ap-south-1}} | {{e.g. 500K cmds/mo}} |
 | DNS & TLS | GoDaddy → Host | `{{SUBDOMAIN}}.tanisheesh.in` | CNAME + automatic Let's Encrypt / Vercel SSL |
@@ -94,7 +94,7 @@ docker run -d --restart unless-stopped -p {{PORT}}:{{PORT}} --env-file .env {{RE
 {{e.g. npx prisma migrate deploy}}
 ```
 
-- **When migrations run:** {{e.g. During Vercel build (`prisma migrate deploy`) or pre-deploy step}}.
+- **When migrations run:** {{e.g. During Vercel build (`prisma migrate deploy`) or pre-deploy step.}}
 - **Safety rule:** Always use expand-and-contract for breaking schema changes (add nullable column → backfill → switch reads/writes → drop old column in a later deploy) so previous versions don't crash mid-rollout.
 - **Backups / PITR:** {{e.g. Neon instant branching / Supabase daily backups — restore before reverting destructive schema changes}}.
 
@@ -160,7 +160,7 @@ curl -s -o /dev/null -w "%{http_code}\n" {{LIVE_URL}}/api/{{protected_route}}
 
 - **Logs & Errors:** {{Vercel Logs / Render Logs / Sentry}}
 - **Uptime:** {{e.g. Health check on `/api/health`}}
-- **Automated Hygiene:** Renovate (`Yantra [bot]`), CodeQL, Gitleaks, and weekly Maintenance Report run via `.github/workflows/`.
+- **Automated Hygiene:** Renovate (`Yantra [bot]`), CodeQL, Gitleaks, weekly Maintenance Report, and search indexing (`seo-ping.yml`) run via `.github/workflows/`.
 
 ---
 

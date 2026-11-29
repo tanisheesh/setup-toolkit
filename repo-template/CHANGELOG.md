@@ -52,7 +52,7 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and rele
 - {{e.g. Webhook signatures are now verified with a timing-safe compare}}
 
 ### 👆 Dependencies
-- {{e.g. Next.js 15 → 16}}
+- {{e.g. Updated web framework and database client dependencies}}
 
 ---
 

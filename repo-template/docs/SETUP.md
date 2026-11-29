@@ -12,10 +12,10 @@
 
 ---
 
-## Prerequisites & Versions
+## Prerequisites
 
-- {{e.g. Node.js 22.x (matches `.nvmrc`) + npm / pnpm / bun}}
-- {{e.g. Python 3.12+ + `uv`}}
+- {{e.g. Node.js (matches `.nvmrc`) + npm / pnpm / bun}}
+- {{e.g. Python + `uv`}}
 - {{e.g. Docker + Docker Compose (for local Postgres/Redis if not using hosted dev DB)}}
 
 ---

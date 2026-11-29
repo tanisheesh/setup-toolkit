@@ -11,21 +11,21 @@
 Companion to PRD.md.
 Audience: a senior engineer who needs to build, debug, scale, or audit
 the system from internals alone. Replace every {{PLACEHOLDER}} with real
-facts, exact versions, and code-verified limits. Delete unused sections.
+facts, stack details, and code-verified limits. Delete unused sections.
 -->
 
 ---
 
-## 1. Stack & Runtime Versions
+## 1. Stack & Runtime
 
-| Layer | Technology & Exact Version | Runtime / Region / Notes |
+| Layer | Technology | Runtime / Region / Notes |
 |---|---|---|
-| Framework | {{e.g. Next.js 16 (App Router) · TypeScript 5.x}} | {{e.g. Node 22.x · Vercel `bom1`}} |
-| UI & Styling | {{e.g. React 19 · Tailwind CSS 4 · lucide-react}} | {{e.g. CSS var tokens, WCAG AA}} |
-| Auth | {{e.g. Auth.js v5 / Clerk}} | {{e.g. JWT / DB sessions, HTTP-only cookies}} |
-| Database & ORM | {{e.g. PostgreSQL 16 (Neon) · Prisma 6}} | {{e.g. Pooled connection string, max 10 conns}} |
+| Framework | {{e.g. Next.js (App Router) · TypeScript}} | {{e.g. Node.js · Vercel `bom1`}} |
+| UI & Styling | {{e.g. React · Tailwind CSS · lucide-react}} | {{e.g. CSS var tokens, WCAG AA}} |
+| Auth | {{e.g. Auth.js / Clerk}} | {{e.g. JWT / DB sessions, HTTP-only cookies}} |
+| Database & ORM | {{e.g. PostgreSQL (Neon) · Prisma}} | {{e.g. Pooled connection string, max 10 conns}} |
 | Cache / Queue | {{e.g. Upstash Redis / BullMQ}} | {{e.g. TTL 300s / 3 retries w/ exp backoff}} |
-| AI / LLM | {{e.g. Anthropic Claude Sonnet / Groq Llama 3.3-70B}} | {{e.g. 30s timeout, 1,500 output token cap}} |
+| AI / LLM | {{e.g. Anthropic Claude / Groq Llama}} | {{e.g. 30s timeout, 1,500 output token cap}} |
 | Testing & Security | {{e.g. Vitest · Playwright · axe-core · CodeQL · Gitleaks}} | {{e.g. Enforced on every PR via GitHub Actions}} |
 
 ---
@@ -108,16 +108,16 @@ erDiagram
 | `{{AuditOrChild}}` | `id (uuid PK)`, `resourceId (FK)`, `payload (jsonb)` | Unique composite `(resourceId, externalId)` | {{Idempotency / child rows}} |
 
 **Hot-Path Indexes:**
-- `{{table(col1, col2)}}` — {{serves `WHERE col1 = ? ORDER BY col2 DESC` dashboard query without seq scan}}.
-- `{{table(unique_key)}}` — {{enforces idempotency on duplicate webhook/sync retries}}.
+- `{{table(col1, col2)}}` — {{serves `WHERE col1 = ? ORDER BY col2 DESC` dashboard query without seq scan.}}
+- `{{table(unique_key)}}` — {{enforces idempotency on duplicate webhook/sync retries.}}
 
 ---
 
 ## 5. Caching, State & Concurrency Control
 
-- **Caching strategy:** {{e.g. Redis cache with 300s TTL on read-heavy summaries, or Next.js `revalidateTag` invalidated on mutation; "none — direct DB reads" if uncached}}.
-- **Idempotency & duplicate prevention:** {{e.g. Unique constraint on `(provider, deliveryId)` / upsert keyed on natural ID; UI submit disabled while pending}}.
-- **Concurrency & transactions:** {{e.g. Prisma `$transaction` for multi-table balance/order updates; optimistic concurrency or atomic `UPDATE ... WHERE`}}.
+- **Caching strategy:** {{e.g. Redis cache with 300s TTL on read-heavy summaries, or Next.js `revalidateTag` invalidated on mutation; "none — direct DB reads" if uncached.}}
+- **Idempotency & duplicate prevention:** {{e.g. Unique constraint on `(provider, deliveryId)` / upsert keyed on natural ID; UI submit disabled while pending.}}
+- **Concurrency & transactions:** {{e.g. Prisma `$transaction` for multi-table balance/order updates; optimistic concurrency or atomic `UPDATE ... WHERE`.}}
 
 ---
 
@@ -164,7 +164,7 @@ erDiagram
 
 | Method | Route | Auth & Ownership | Rate Limit | Request / Query | Responses (`2xx` / `4xx` / `5xx`) |
 |---|---|---|---|---|---|
-| `GET` | `/api/health` | Public | None / 60/min | `—` | `200 { ok, db }` · `503` if DB unreachable |
+| `GET` | `/api/health` | Public | None / 60/min | `—` | `200 { status: "ok", checks, ... }` · `503` if degraded |
 | `GET` | `{{/api/items}}` | Session (`userId`) | {{e.g. 60/min}} | `?cursor=&limit=20` (max 50) | `200 { items, nextCursor }` · `401` |
 | `POST` | `{{/api/items}}` | Session (`userId`) | {{e.g. 20/min}} | Zod schema (`max 10KB`) | `201 { item }` · `400` · `401` · `429` |
 | `DELETE` | `{{/api/items/[id]}}` | Session + `where: { id, userId }` | {{e.g. 20/min}} | Path `id` (UUID) | `200` · `401` · `403`/`404` |
