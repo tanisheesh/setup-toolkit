@@ -6,48 +6,48 @@
 
 # Commit Style
 
-```
-<emoji> [issue hash] [scope:] <message in present tense in lowercase>
+```text
+<emoji> [#issue] [scope:] <message in present tense in lowercase>
 
-🚨 BREAKING CHANGE:
+🚨 BREAKING CHANGE: <what breaks>
 ```
 
 ## 📖 Examples
 
 **Chore**
 
-```
-🔨 change build script version
+```text
+🔨 update build script config
 ```
 
 **Bug Fix**
 
-```
-🐛 #22 fix browser window does not open
-🐛 fix build fail
-🐛 database: fix does not connect
-🐛 #44 cli: fix wrong variables while in help cmd
+```text
+🐛 #22 fix browser window failing to open
+🐛 fix production build failure
+🐛 database: fix connection timeout on startup
+🐛 #44 cli: fix wrong variables in help command
 ```
 
-## 😀 Emojis & their meanings
+## 😀 Emojis & Their Meanings
 
-| Emoji | Meaning              | Description                                                                                        |
-| ----- | -------------------- | -------------------------------------------------------------------------------------------------- |
-| 🔨     | Chore                | Updating build files, configs etc, **no production code change.**                                  |
-| 🐛     | Bug fix              | A bug fix that affects the users, **not a fix in build files or configs.**                         |
-| ✨     | New feature          | Totally new functionality that affects the users.                                                  |
-| 🎊     | Improvement          | Code change that doesn't introduce a new feature, but rather improves an existing one.             |
-| 📚     | Docs                 | Changes to the documentation, **does not include any code changes.**                               |
-| ♻️     | Refactor             | Refactoring of project code **not configs or build scripts that doesn't change any behaviour.**    |
-| 💀     | Code deletion        | Any deletion of code from the actual codebase, not scripts or config files.                        |
-| 🧪     | Tests                | Changes to test cases, **no project code change.**                                                 |
-| 🎨     | Code formatting      | Only code formatting, change in fixing indentation, quotes, etc.                                   |
-| 👷     | CI/CD changes        | CI config changes, CI build script changes.                                                        |
-| 👆     | Dependency updates   | Updates to dependency libraries + required code changes.                                           |
-| 🚀     | New release          | A new version of your project.                                                                     |
-| 🔒     | Security             | A code change involving security of your project, improvement or vulnerability.                    |
-| 🗺️     | Internationalization | A code change making the project internationally accessible, like translations to other languages. |
-| 📁     | Database change      | No code change, mostly used for database schema changes.                                           |
+| Emoji | Meaning | Description |
+|---|---|---|
+| 🔨 | Chore | Updating build files, configs, etc. (**no production code changes**). |
+| 🐛 | Bug fix | Fixing a user-facing bug (**not build files or configs**). |
+| ✨ | New feature | Adding new user-facing functionality. |
+| 🎊 | Improvement | Improving an existing feature without adding a new one. |
+| 📚 | Docs | Updating documentation only (**no code changes**). |
+| ♻️ | Refactor | Refactoring application code (**not configs or build scripts**) with no behavior change. |
+| 💀 | Code deletion | Removing unused application code (**not scripts or config files**). |
+| 🧪 | Tests | Adding or updating tests (**no production code changes**). |
+| 🎨 | Code formatting | Code formatting only (indentation, quotes, whitespace, etc.). |
+| 👷 | CI/CD changes | Updating CI/CD workflows or build scripts. |
+| 👆 | Dependency updates | Updating dependencies and any required compatibility changes. |
+| 🚀 | New release | Cutting a new release of the project. |
+| 🔒 | Security | Security fixes, hardening, or vulnerability patches. |
+| 🗺️ | Internationalization | Internationalization and localization updates (translations, locale formatting). |
+| 📁 | Database change | Database schema, index, or migration changes. |
 
 ---
 

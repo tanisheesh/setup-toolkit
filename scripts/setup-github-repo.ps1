@@ -7,17 +7,17 @@
 # Configures ONE GitHub repo:
 #   • description, homepage URL, topics
 #   • clean merge settings (squash-only, auto-delete branches, no wiki)
-#   • Dependabot alerts + security updates + private vulnerability reporting
+#   • Dependabot alerts + private vulnerability reporting (disables Dependabot PRs when BOT_TOKEN is set)
 #   • Secret scanning + push protection (where supported by repo tier)
 #   • Branch ruleset on default branch (ci required, no force-push/deletion)
 #   • Standard repository labels (security, docs, tests, frontend, backend, etc.)
-#   • Actions secrets (MAIL_USERNAME, MAIL_PASSWORD, ALERTS_TOKEN, optional AI keys)
+#   • Actions secrets & vars (MAIL_USERNAME, MAIL_PASSWORD, ALERTS_TOKEN, BOT_TOKEN, ZENODO_TOKEN, BING_WEBMASTER_API_KEY, INDEXNOW_KEY, optional AI keys)
 #
 # Usage:
 #   .\setup-github-repo.ps1 -Repo "<repo-name>" `
 #       -Description "<one-line description>" `
 #       -Homepage "https://<subdomain>.tanisheesh.in" `
-#       -Topics "nextjs","typescript","ai"
+#       -Topics "api-monitoring","self-hosted","developer-tools","opentelemetry"
 
 param(
     [Parameter(Mandatory)][string]$Repo,

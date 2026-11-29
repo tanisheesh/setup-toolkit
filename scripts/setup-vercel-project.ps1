@@ -6,7 +6,7 @@
 # setup-vercel-project.ps1
 # Applies project-tailored production & security settings to ONE Vercel
 # project via PATCH /v9/projects/{project}:
-#   • auto-detects framework & Node version (22.x / 24.x) from -RepoPath
+#   • auto-detects framework & Node runtime version from -RepoPath (.nvmrc / .node-version)
 #   • enforces directoryListing=false, protectedSourcemaps=true,
 #     gitForkProtection=true, autoExposeSystemEnvs=true
 #   • configures serverless region (default bom1), Fluid compute & timeout

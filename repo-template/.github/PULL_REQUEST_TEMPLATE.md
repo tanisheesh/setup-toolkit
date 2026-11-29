@@ -18,7 +18,7 @@ Closes #
 - [ ] ✨ New feature
 - [ ] 🐛 Bug fix
 - [ ] 🎊 Improvement
-- [ ] ♻️ Refactor (no behaviour change)
+- [ ] ♻️ Refactor (no behavior change)
 - [ ] 🔒 Security hardening
 - [ ] 🧪 Tests
 - [ ] 📚 Docs
