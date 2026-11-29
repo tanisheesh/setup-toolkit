@@ -376,8 +376,8 @@ function Sync-RepoRuleset($repoName) {
     }
 
     try {
-        $existing = @(Invoke-RestMethod -Method GET -Uri $base -Headers (Get-Headers))
-        $match = $existing | Where-Object { $_.name -eq $rulesetName } | Select-Object -First 1
+        $existing = @(Invoke-RestMethod -Method GET -Uri "$base?targets=branch,tag" -Headers (Get-Headers))
+        $match = $existing | Where-Object { $_.name -eq $rulesetName -and $_.target -eq "branch" } | Select-Object -First 1
 
         $appliedBranch = $false
         $attempts = @()
@@ -406,7 +406,7 @@ function Sync-RepoRuleset($repoName) {
             Write-Host "    [Ruleset]  WARN: Could not sync '$rulesetName'" -ForegroundColor Yellow
         }
 
-        $tagMatch = $existing | Where-Object { $_.name -eq $tagRulesetName } | Select-Object -First 1
+        $tagMatch = $existing | Where-Object { $_.name -eq $tagRulesetName -and $_.target -eq "tag" } | Select-Object -First 1
         $tagJson = $tagPayload | ConvertTo-Json -Depth 10
         try {
             if ($tagMatch) {
