@@ -43,7 +43,7 @@ jobs:
           if src.exists():
               shutil.rmtree(src)
           (src / "guidelines").mkdir(parents=True)
-          (src / "templates").mkdir(parents=True)
+          (src / "starters").mkdir(parents=True)
           (src / "assets").mkdir(parents=True)
 
           # Dynamic copyright year script
@@ -74,8 +74,8 @@ jobs:
           readme = clean_md((root / "README.md").read_text(encoding="utf-8"))
           readme_replacements = {
               "](AGENTS.md)": "](playbook.md)",
-              "](repo-template)": "](templates/repo-template.md)",
-              "](stack-templates)": "](templates/stack-templates.md)",
+              "](repo-template)": "](starters/repo-template.md)",
+              "](stack-templates)": "](starters/stack-templates.md)",
               "](scripts/setup-github-repo.ps1)": "](scripts.md#setup-github-repops1)",
               "](scripts/setup-vercel-project.ps1)": "](scripts.md#setup-vercel-projectps1)",
               "](scripts/setup-subdomain.ps1)": "](scripts.md#setup-subdomainps1)",
@@ -83,7 +83,7 @@ jobs:
               "](.env.example)": "](scripts.md#environment-variables-envexample)",
               'href="AGENTS.md"': 'href="playbook/"',
               'href="guidelines/dev-guidelines.md"': 'href="guidelines/dev-guidelines/"',
-              'href="stack-templates"': 'href="templates/stack-templates/"',
+              'href="stack-templates"': 'href="starters/stack-templates/"',
           }
           for old, new in readme_replacements.items():
               readme = readme.replace(old, new)
@@ -116,7 +116,7 @@ jobs:
               url = f"https://github.com/tanisheesh/setup-toolkit/blob/main/repo-template/{rel}"
               repo_lines.append(f"| `{rel}` | [Open template]({url}) |")
           repo_lines.append("")
-          (src / "templates" / "repo-template.md").write_text("\n".join(repo_lines), encoding="utf-8")
+          (src / "starters" / "repo-template.md").write_text("\n".join(repo_lines), encoding="utf-8")
 
           # 5. Drop-in Stack Templates (stack-templates/) with copyable source
           ext_lang = {
@@ -148,7 +148,7 @@ jobs:
                   "```",
                   "",
               ])
-          (src / "templates" / "stack-templates.md").write_text("\n".join(stack_lines), encoding="utf-8")
+          (src / "starters" / "stack-templates.md").write_text("\n".join(stack_lines), encoding="utf-8")
 
           # 6. Automation Scripts & .env.example
           scripts_lines = [
@@ -268,7 +268,8 @@ jobs:
           - [Testing Pyramid](https://setup-toolkit.tanisheesh.in/guidelines/testing-guidelines/): Unit, integration, E2E Playwright, and static security verification.
           - [SEO & AI Search](https://setup-toolkit.tanisheesh.in/guidelines/seo-guidelines/): Crawlability, sitemaps, AI crawlers, JSON-LD, and Search Console/IndexNow.
           - [Launch & Distribution](https://setup-toolkit.tanisheesh.in/guidelines/launch-distribution/): ROI-ranked OSS launch playbook, GHCR Docker, and Zenodo DOI archiving.
-          - [Drop-In Stack Templates](https://setup-toolkit.tanisheesh.in/templates/stack-templates/): Copy-ready Next.js, Playwright, Vercel, and Render starters.
+          - [Repo Mirror Templates](https://setup-toolkit.tanisheesh.in/starters/repo-template/): 1:1 mirror files for target repositories.
+          - [Drop-In Stack Templates](https://setup-toolkit.tanisheesh.in/starters/stack-templates/): Copy-ready Next.js, Playwright, Vercel, and Render starters.
           - [Automation Scripts](https://setup-toolkit.tanisheesh.in/scripts/): PowerShell scripts for GitHub, Vercel, GoDaddy DNS, and search indexing.
 
           ## Source & Author

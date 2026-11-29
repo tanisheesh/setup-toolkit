@@ -109,8 +109,8 @@ nav:
       - Launch & Distribution: guidelines/launch-distribution.md
       - Commit Style: guidelines/commit-style.md
   - Templates:
-      - Repo Mirror (repo-template/): templates/repo-template.md
-      - Drop-In Starters (stack-templates/): templates/stack-templates.md
+      - Repo Mirror (repo-template/): starters/repo-template.md
+      - Drop-In Starters (stack-templates/): starters/stack-templates.md
   - Scripts & Automation: scripts.md
   - Legal:
       - Privacy Policy: privacy.md
