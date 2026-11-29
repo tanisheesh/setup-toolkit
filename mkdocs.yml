@@ -74,6 +74,7 @@ markdown_extensions:
       custom_checkbox: true
 
 extra:
+  generator: false
   social:
     - icon: fontawesome/solid/globe
       link: https://tanisheesh.in

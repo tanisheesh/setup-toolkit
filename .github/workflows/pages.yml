@@ -229,6 +229,8 @@ jobs:
           PY
 
       - name: Build static site with MkDocs Material
+        env:
+          NO_MKDOCS_2_WARNING: "1"
         run: mkdocs build --strict
 
       - name: Add CNAME, SEO, AI search, and IndexNow files

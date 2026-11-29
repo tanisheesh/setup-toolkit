@@ -39,11 +39,11 @@
         labeler.yml
         PULL_REQUEST_TEMPLATE.md
         ISSUE_TEMPLATE/  bug_report.yml  feature_request.yml  config.yml
-        FUNDING.yml                       ← GitHub Sponsors (`github: [tanisheesh]`; omit on Client/Private repos)
+        FUNDING.yml                       ← GitHub Sponsors + Buy Me a Coffee (omit on Client/Private repos)
         renovate.json                     ← weekly dependency + OSV security update rules
         workflows/
           ci.yml                          ← lint / format / typecheck / build / unit+E2E test
-          codeql.yml                      ← SAST scanning (JS/TS + Python, free on public repos)
+          codeql.yml                      ← SAST scanning (JS/TS, Python, Go; free on public repos)
           dependency-review.yml           ← PR vulnerability & license gate
           secret-scan.yml                 ← Gitleaks secret detection
           labeler.yml                     ← auto-labels PRs by path
@@ -56,7 +56,7 @@
     stack-templates/                      ← conditional templates (copy only what matches the stack)
       vercel.json                         → <repo>/vercel.json (security headers)
       render.yaml                         → <repo>/render.yaml (Render blueprint)
-      site-footer.tsx                     → <repo>/src/components/ui/site-footer.tsx (dynamic copyright + health + Sponsor + legal)
+      site-footer.tsx                     → <repo>/src/components/ui/site-footer.tsx (dynamic copyright + health + Sponsor, Buy Me a Coffee & legal)
       health-route.ts                     → <repo>/src/app/api/health/route.ts (standard health JSON contract)
       openapi-route.ts                    → <repo>/src/app/api/openapi.json/route.ts (OpenAPI 3.1 spec)
       api-docs-route.ts                   → <repo>/src/app/api-docs/route.ts (Scalar interactive API docs)
@@ -81,7 +81,7 @@
     scripts/
       setup-github-repo.ps1               ← GitHub metadata, ruleset, labels, security, secrets (incl. Zenodo & IndexNow)
       setup-vercel-project.ps1            ← Vercel project runtime, security & region optimization
-      setup-subdomain.ps1                 ← adds <sub>.tanisheesh.in on Vercel/Render + GoDaddy CNAME
+      setup-subdomain.ps1                 ← adds <sub>.tanisheesh.in on Vercel/Render/Railway/GitHub Pages/Custom + GoDaddy CNAME
       setup-search-indexing.ps1           ← GoDaddy DNS TXT verify + IndexNow, Bing & Google Search Console sitemap submit
     .env                                  ← real API tokens. SECRET, gitignored (see Safety rules)
     .env.example                          ← key names only
@@ -117,13 +117,13 @@ Fixed values (same for every repo):
 
 Read before writing anything:
 
-- `package.json` / `pyproject.toml` / `requirements.txt` / `go.mod` etc. → stack, scripts, test runner, linter
+- `package.json` / `pyproject.toml` / `requirements.txt` / `go.mod`, etc. → stack, scripts, test runner, linter
 - Framework config (`next.config.*`, `vercel.json`, `render.yaml`, `Dockerfile`, `docker-compose.yml`) → hosting + infra + security headers
 - DB schema (`prisma/schema.prisma`, Drizzle, migrations, SQL files) → data model + indexes
 - API routes / handlers + UI components → check for:
   - **Code quality:** file sizes > 300 lines, `pages/` vs `app/`, dead code, `@ts-ignore`, empty `catch {}`
   - **Reusability:** duplicated UI/fetch blocks that belong in `components/ui/`, `hooks/`, or `lib/`
-  - **UI slop & site shell (if frontend exists):** generic gradients/glows, emoji headings, fake stats, missing loading/empty/error states, broken mobile layout, missing dynamic copyright footer (`© <year> | Tanish Poddar — crafted with ❤` + `♥ Sponsor` + `Privacy`/`Terms`) or missing live `/api/health` status check (exempt Client Websites)
+  - **UI slop & site shell (if frontend exists):** generic gradients/glows, emoji headings, fake stats, missing loading/empty/error states, broken mobile layout, missing dynamic copyright footer (`© <year> | Tanish Poddar — crafted with ❤` + `♥ Sponsor` + `Buy Me a Coffee` + `Privacy`/`Terms`) or missing live `/api/health` status check (exempt Client Websites)
   - **SEO, legal & core web routes (if public web app):** missing SSR metadata/canonical/OG tags, missing `robots.txt` (with AI crawlers allowed), `sitemap.xml`, `/llms.txt`, real HTTP `404` (`not-found.tsx`), `error.tsx`, `/privacy`, or `/terms`
   - **API health & docs (if backend/API exists):** missing `GET /api/health` (or `/health`) route or missing interactive OpenAPI docs (`/api-docs` or FastAPI `/docs`)
   - **Security:** missing Zod/Pydantic validation, missing ownership/IDOR checks, `NEXT_PUBLIC_` secret leaks, unverified webhooks
@@ -155,7 +155,7 @@ Fill this table. Auto-detect what you can; **ask the user for everything still b
 | `BRAND_COLOR` | hex. Take it from the app's theme/tailwind config if present, else ask |
 | Demo credentials | only if the live app needs login. Ask |
 | Traction numbers | **ask**. Leave the section out if there are none |
-| Sponsor platform | **default enabled:** GitHub Sponsors (`github: [tanisheesh]`) on Portfolio / OSS / Research repos; omit on Client/Private repos |
+| Sponsor platform | **default enabled:** GitHub Sponsors (`github: [tanisheesh]`) + Buy Me a Coffee (`buy_me_a_coffee: tanisheesh`) on Portfolio / OSS / Research repos; omit on Client/Private repos |
 | Research / Zenodo? | ask if this repo should include `CITATION.cff` + `.zenodo.json` (ORCID `0009-0008-3809-4192`) for Zenodo DOI archiving |
 | Strict ruleset? | default is PR-enforced with admin bypass; ask if user wants strict PR-only (`-StrictRuleset`) |
 
@@ -163,11 +163,11 @@ Also ask: *"Which steps should I run: docs & runtime AGENTS.md / web shell & SEO
 
 ### Repo Profiles (Adjust Standards by Type)
 
-- **Portfolio (default public):** `GPL-3.0` + GitHub Sponsors (`FUNDING.yml` + footer link + README badge), `*.tanisheesh.in`, SEO/AI-search & legal pages, full docs + promo demo + CodeQL/Gitleaks.
+- **Portfolio (default public):** `GPL-3.0` + GitHub Sponsors & Buy Me a Coffee (`FUNDING.yml` + footer links + README badges), `*.tanisheesh.in`, SEO/AI-search & legal pages, full docs + promo demo + CodeQL/Gitleaks.
 - **Research / Academic:** Same as Portfolio/OSS **plus** `CITATION.cff` + `.zenodo.json` (pre-filled with ORCID `0009-0008-3809-4192`) and Zenodo DOI badge slot on README Line 1.
 - **Private Product:** Omit `GPL-3.0` & Sponsors; keep internal architecture/runbooks sharp; note CodeQL/Dependency Review skip unless GHAS is enabled; never expose stealth URLs/secrets.
 - **Client Website:** Preserve client branding, custom client domain, client footer/legal pages, and client license/copyright (do not force `GPL-3.0`, Sponsors, or `*.tanisheesh.in`).
-- **OSS Package / CLI:** Include `docs/USAGE.md` with install, flags/SDK signatures, GitHub Sponsors, and release/registry checklist; omit UI-only files if no frontend exists.
+- **OSS Package / CLI:** Include `docs/USAGE.md` with install, flags/SDK signatures, GitHub Sponsors & Buy Me a Coffee, and release/registry checklist; omit UI-only files if no frontend exists.
 
 ## Step 3 — Write the docs & runtime coding contract
 
@@ -226,7 +226,7 @@ Keep any repo-specific custom workflows (e.g. `bench.yml`, `release-sdk*.yml`) u
 - **Render service without `render.yaml`:** optionally copy and fill `stack-templates/render.yaml` if the user manages infra via Blueprint.
 - **Hosted portfolio web app missing footer, legal pages, error/404 shell, or `/api/health` (skip personal footer/Sponsors on Client Websites):**
   - Copy/adapt `stack-templates/health-route.ts` → `<repo>/src/app/api/health/route.ts` (or equivalent `GET /api/health` / `GET /health` in FastAPI/Flask/Express/Go) returning `200` (`{ status: "ok", ... }`) / `503` with `Cache-Control: no-store`.
-  - Copy/adapt `stack-templates/site-footer.tsx` → `<repo>/src/components/ui/site-footer.tsx` and wire it into the root layout (`© <currentYear> | Tanish Poddar — crafted with ❤` + real live `/api/health` check showing green `All Systems Functional` + `Privacy` / `Terms` / `♥ Sponsor` + optional `API Docs` link).
+  - Copy/adapt `stack-templates/site-footer.tsx` → `<repo>/src/components/ui/site-footer.tsx` and wire it into the root layout (`© <currentYear> | Tanish Poddar — crafted with ❤` + real live `/api/health` check showing green `All Systems Functional` + `Privacy` / `Terms` / `♥ Sponsor` / `Buy Me a Coffee` + optional `API Docs` link).
   - Copy/fill `stack-templates/not-found.tsx` → `<repo>/src/app/not-found.tsx` (real HTTP `404`), `stack-templates/error.tsx` → `<repo>/src/app/error.tsx`, `stack-templates/privacy-page.tsx` → `<repo>/src/app/privacy/page.tsx`, and `stack-templates/terms-page.tsx` → `<repo>/src/app/terms/page.tsx` (or framework equivalents).
 - **Public web app missing SEO & AI search baseline (see `guidelines/seo-guidelines.md` or run `/vibe-seo`):**
   - Copy/fill `stack-templates/robots.ts` → `<repo>/src/app/robots.ts` (unblocks Googlebot + AI crawlers, links sitemap), `stack-templates/sitemap.ts` → `<repo>/src/app/sitemap.ts`, `stack-templates/llms-route.ts` → `<repo>/src/app/llms.txt/route.ts`, and `stack-templates/indexnow-route.ts` → `<repo>/src/app/indexnow-key.txt/route.ts`.
@@ -291,7 +291,7 @@ The script configures:
 - Description, homepage, topics, squash-only merge, auto-delete head branches, wiki off
 - Dependabot alerts, private vulnerability reporting, Secret Scanning + Push Protection (and disables `dependabot[bot]` PRs when `BOT_TOKEN` is set so Renovate's custom bot handles updates cleanly)
 - `"Protect main"` branch ruleset (`ci` required, linear history, no force-push/deletion)
-- Standard labels + `MAIL_USERNAME`, `MAIL_PASSWORD`, `ALERTS_TOKEN`, `BOT_TOKEN`, `BOT_USERNAME` (plus optional `REPORT_EMAIL` / AI keys if filled in `.env`) and auto-invites/accepts the bot collaborator
+- Standard labels + `MAIL_USERNAME`, `MAIL_PASSWORD`, `ALERTS_TOKEN`, `BOT_TOKEN`, `BOT_USERNAME`, `ZENODO_TOKEN`, `BING_WEBMASTER_API_KEY`, `INDEXNOW_KEY` (plus optional `REPORT_EMAIL` / AI keys if filled in `.env`) and auto-invites/accepts the bot collaborator
 
 Run this **after** the user has pushed, since the repo must exist on GitHub.
 
@@ -330,16 +330,16 @@ Check, then report to the user as a checklist:
 
 - [ ] `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `ACCESSIBILITY.md` (if UI repo), `CITATION.cff` + `.zenodo.json` (if Research repo), and `docs/PRD.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `SETUP.md`, `DEPLOY.md` (plus `USAGE.md` if CLI/SDK/API) exist, with no `{{` and no `<!--` left
   (`grep -rn "{{\|<!--" *.md docs/`)
-- [ ] README badges have zero inner whitespace inside `<a><img></a>` (no stray blue underlines), Line 1 has uniform `shields.io` status/license/Sponsor badges, and Line 2 has tech stack names with **no version numbers**
-- [ ] Hosted web apps expose `GET /api/health` (`200 ok`), real HTTP `404` (`not-found.tsx`), `error.tsx`, `/privacy`, `/terms`, `robots.txt` (AI crawlers allowed), `sitemap.xml`, `/llms.txt`, dynamic portfolio footer (`© <year> | Tanish Poddar — crafted with ❤` + `♥ Sponsor` + live `All Systems Functional`, exempt on Client Websites), and interactive `/api-docs` (or FastAPI `/docs`) when API routes exist
+- [ ] README badges have zero inner whitespace inside `<a><img></a>` (no stray blue underlines), Line 1 has uniform `shields.io` status/license/Sponsor/Buy Me a Coffee badges, and Line 2 has tech stack names with **no version numbers**
+- [ ] Hosted web apps expose `GET /api/health` (`200 ok`), real HTTP `404` (`not-found.tsx`), `error.tsx`, `/privacy`, `/terms`, `robots.txt` (AI crawlers allowed), `sitemap.xml`, `/llms.txt`, `/indexnow-key.txt`, dynamic portfolio footer (`© <year> | Tanish Poddar — crafted with ❤` + `♥ Sponsor` + `Buy Me a Coffee` + live `All Systems Functional`, exempt on Client Websites), and interactive `/api-docs` (or FastAPI `/docs`) when API routes exist
 - [ ] Every generated Markdown doc ends with the author footer (name, website, LinkedIn, GitHub, email)
-- [ ] `.coderabbit.yaml`, `.editorconfig`, `.github/CODEOWNERS`, `.github/FUNDING.yml` (non-client/non-private), `labeler.yml`, PR/issue templates, `renovate.json`, and workflows (`ci`, `codeql`, `dependency-review`, `secret-scan`, `labeler`, `release`, `renovate`, `dependency-auto-merge`, `maintenance-report`) are configured
+- [ ] `.coderabbit.yaml`, `.editorconfig`, `.github/CODEOWNERS`, `.github/FUNDING.yml` (non-client/non-private), `labeler.yml`, PR/issue templates, `renovate.json`, and workflows (`ci`, `codeql`, `dependency-review`, `secret-scan`, `labeler`, `release`, `seo-ping`, `renovate`, `dependency-auto-merge`, `maintenance-report`) are configured
 - [ ] CI + test + security checks pass locally (or failures reported honestly to the user)
 - [ ] After push: CI, CodeQL, and Secret Scan are green on GitHub, and a manual run of "Maintenance report" succeeds
 - [ ] All README links resolve (docs files, live URL)
 - [ ] `.env.example` present, `.gitignore` covers env files, no secrets in `git diff --cached`
 - [ ] Commits follow `guidelines/commit-style.md`, not pushed yet
-- [ ] `setup-github-repo.ps1`, `setup-vercel-project.ps1` (if Vercel), and `setup-subdomain.ps1` output reported verbatim
+- [ ] `setup-github-repo.ps1`, `setup-vercel-project.ps1` (if Vercel), `setup-subdomain.ps1`, and `setup-search-indexing.ps1` output reported verbatim
 - [ ] List post-launch items for the user: launch kit copy + Tier-1 platform targets from `guidelines/launch-distribution.md` (when asked to *"launch this"*, draft the 5 Launch Kit blocks and optionally pre-fill Tier-1 directories via browser handoff), Zenodo/GHCR release tag (`git tag v1.0.0 && git push origin v1.0.0`), CodeRabbit app install (if first repo), traction numbers, or code/UI/SEO/test gaps discovered in Step 1
 
 Report failures honestly with the exact error output. Don't mark a step done if it wasn't.

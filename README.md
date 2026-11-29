@@ -49,7 +49,7 @@
 
 Every project I ship — across TypeScript, Next.js, Python, Go, Flutter, and multi-service monorepos — shares one engineering standard: code-grounded docs (`PRD`, `ARCHITECTURE` with Mermaid diagrams, quantitative `DECISIONS`, `SETUP`, `DEPLOY`, optional `USAGE`), a strict runtime `AGENTS.md` contract, automated SAST + secret scanning, custom-branded dependency maintenance via [**Yantra [bot]**](https://github.com/tanisheesh-bot), and live deployment wiring under `*.tanisheesh.in`.
 
-A coding agent reads [`AGENTS.md`](AGENTS.md), audits the target codebase, asks only for what cannot be inferred from code, commits atomically in standard emoji style, and — after approval — configures GitHub, Vercel, and GoDaddy DNS.
+A coding agent reads [`AGENTS.md`](AGENTS.md), audits the target codebase, asks only for what cannot be inferred from code, commits atomically in standard emoji style, and — after approval — configures GitHub, Vercel, GoDaddy DNS, and search engine indexing.
 
 ---
 
@@ -73,8 +73,8 @@ Open your coding agent inside `my-app/` and say:
 
 | Profile | How it behaves |
 |---|---|
-| **Portfolio** | `GPL-3.0` + GitHub Sponsors, `*.tanisheesh.in` URL, `/brag` demo slot, SEO/AI-search & legal pages, full docs + CodeQL/Gitleaks |
-| **OSS Package / CLI** | Includes `docs/USAGE.md` (install, flags/SDK signatures, release flow), GitHub Sponsors, and launch/registry checklist; omits UI-only files when no frontend exists |
+| **Portfolio** | `GPL-3.0` + GitHub Sponsors & Buy Me a Coffee, `*.tanisheesh.in` URL, `/brag` demo slot, SEO/AI-search & legal pages, full docs + CodeQL/Gitleaks |
+| **OSS Package / CLI** | Includes `docs/USAGE.md` (install, flags/SDK signatures, release flow), GitHub Sponsors & Buy Me a Coffee, and launch/registry checklist; omits UI-only files when no frontend exists |
 | **Research / Academic** | Adds `CITATION.cff` + `.zenodo.json` (ORCID-linked Zenodo DOI auto-minting on release) + DOI badge slot on top of standard docs & CI |
 | **Private Product** | Omits `GPL-3.0`, Sponsors & stealth URLs, keeps internal architecture/runbooks sharp, and handles private-repo scan gates cleanly |
 | **Client Website** | Preserves client branding, custom client domain, client legal/footer, and client license/copyright without forcing `GPL-3.0`, Sponsors, or `*.tanisheesh.in` |
@@ -87,7 +87,7 @@ Open your coding agent inside `my-app/` and say:
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | 7-step repo setup playbook, safety rules, and verification checklist |
 | [`repo-template/`](repo-template) | 1:1 target repo mirror: runtime `AGENTS.md`, `README.md`, deep `docs/`, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `ACCESSIBILITY.md`, `CITATION.cff`, `.zenodo.json`, `.coderabbit.yaml`, `.editorconfig`, and `.github/` (incl. `FUNDING.yml`) |
-| [`stack-templates/`](stack-templates) | Conditional configs & starters: `vercel.json`, `render.yaml`, `site-footer.tsx` (dynamic copyright + live health + Sponsor + legal links), `health-route.ts`, `openapi-route.ts` + `api-docs-route.ts`, SEO (`robots.ts`, `sitemap.ts`, `llms-route.ts`), core web pages (`not-found.tsx`, `error.tsx`, `privacy-page.tsx`, `terms-page.tsx`), and Playwright smoke + a11y + SEO checks |
+| [`stack-templates/`](stack-templates) | Conditional configs & starters: `vercel.json`, `render.yaml`, `site-footer.tsx` (dynamic copyright + live health + Sponsor & Buy Me a Coffee + legal links), `health-route.ts`, `openapi-route.ts` + `api-docs-route.ts`, SEO (`robots.ts`, `sitemap.ts`, `llms-route.ts`, `indexnow-route.ts`), core web pages (`not-found.tsx`, `error.tsx`, `privacy-page.tsx`, `terms-page.tsx`), and Playwright smoke + a11y + SEO checks |
 | [`guidelines/commit-style.md`](guidelines/commit-style.md) | Emoji commit format: `<emoji> [#issue] [scope:] <present tense lowercase message>` |
 | [`guidelines/dev-guidelines.md`](guidelines/dev-guidelines.md) | Engineering standards, reusable component layering (`ui/` vs `features/` vs `lib/`), `/api/health` + OpenAPI docs, PR rules, and git safety |
 | [`guidelines/ui-guidelines.md`](guidelines/ui-guidelines.md) | Anti-AI-slop UI rules, mandatory 4-state UI contract, hosted site footer + live health standard, WCAG AA accessibility, and visual checks |
@@ -106,25 +106,25 @@ Open your coding agent inside `my-app/` and say:
 
 Every repo configured with [`repo-template/`](repo-template) gets:
 
-- **Universal CI (`ci.yml`):** `CI_DIRS: "auto"` discovers single apps and monorepos (`backend/`, `frontend/`, `sdk/`, `collector/`, `proxy-go/`, `mobile/`, `electron/`, etc.) across **Node / pnpm (`v6` cache) / Bun**, **Python (`uv` / `ruff` / `mypy` / `pytest`)**, **Go (`go vet` / `go test -race` / `go build`)**, **Flutter/Dart (`flutter analyze` / `flutter test`)**, **Playwright E2E**, and **static HTML**.
-- **Security Scanning:** `codeql.yml` (JS/TS, Python, Go), `secret-scan.yml` (Gitleaks v3), `dependency-review.yml` (high/critical CVEs + GPL-compatible license gate), plus GitHub Secret Scanning + Push Protection.
+- **Universal CI (`ci.yml`):** `CI_DIRS: "auto"` discovers single apps and monorepos (`backend/`, `frontend/`, `sdk/`, `collector/`, `proxy-go/`, `mobile/`, `electron/`, etc.) across **Node / pnpm / Bun**, **Python (`uv` / `ruff` / `mypy` / `pytest`)**, **Go (`go vet` / `go test -race` / `go build`)**, **Flutter/Dart (`flutter analyze` / `flutter test`)**, **Playwright E2E**, and **static HTML**.
+- **Security Scanning:** `codeql.yml` (JS/TS, Python, Go), `secret-scan.yml` (Gitleaks), `dependency-review.yml` (high/critical CVEs + GPL-compatible license gate), plus GitHub Secret Scanning + Push Protection.
 - **AI Review & Launch Demos:** `.coderabbit.yaml` enforces `AGENTS.md` + anti-slop rules on PRs (with optional `ai-review.yml` BYOK fallback for private repos and local `coderabbit review --agent` support), plus `/brag` launch video embedding under `README.md`'s `## Demo` section.
 - **Custom-Branded Dependency Maintenance (`Yantra [bot]`):** Uses [`@tanisheesh-bot`](https://github.com/tanisheesh-bot) (`BOT_TOKEN`) + `.github/renovate.json` so PRs, commits, and the Contributors list display a cohesive avatar and `Yantra [bot]` identity instead of `dependabot[bot]`:
 
 | When (IST) | What happens |
 |---|---|
 | Monday 06:00 | `renovate.yml` runs as `Yantra [bot]`, opening grouped minor/patch PRs (with 3-day release cooldown) and individual `major` + OSV security PRs |
+| Monday 10:00 | `maintenance-report.yml` emails merged/open PRs, Dependabot alerts, CodeQL alerts, Secret Scanning alerts, and `main` CI health |
 | Monday 10:45 | Weekly scheduled CodeQL scan runs on `main` |
 | On each PR | `ci.yml`, `codeql.yml`, `secret-scan.yml`, `dependency-review.yml`, and `labeler.yml` run |
 | CI passes | `dependency-auto-merge.yml` squash-merges verified PRs as `Yantra [bot]` automatically |
 | CI fails | PR stays open with `needs-review` label and comment |
-| Monday 10:00 | `maintenance-report.yml` emails merged/open PRs, Dependabot alerts, CodeQL alerts, Secret Scanning alerts, and `main` CI health |
 
 ---
 
 ## Credentials & Manual Scripts
 
-Copy [`.env.example`](.env.example) to `.env` (gitignored), fill in the tokens you use (`GITHUB_TOKEN`, `BOT_TOKEN`, `VERCEL_TOKEN`, `RENDER_API_KEY`, `GODADDY_KEY`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `ALERTS_TOKEN`), and load `.env` into your PowerShell session before running scripts manually:
+Copy [`.env.example`](.env.example) to `.env` (gitignored), fill in the tokens you use (`GITHUB_TOKEN`, `BOT_TOKEN`, `VERCEL_TOKEN`, `RENDER_API_KEY`, `GODADDY_KEY`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `ALERTS_TOKEN`, `ZENODO_TOKEN`, `INDEXNOW_KEY`, `BING_WEBMASTER_API_KEY`, `GSC_SERVICE_ACCOUNT_JSON`), and load `.env` into your PowerShell session before running scripts manually:
 
 ```powershell
 Get-Content .\.env | Where-Object { $_ -match '^\s*([A-Z_]+)\s*=\s*(.+)$' } |
@@ -139,6 +139,7 @@ Get-Content .\.env | Where-Object { $_ -match '^\s*([A-Z_]+)\s*=\s*(.+)$' } |
 .\scripts\setup-subdomain.ps1 -Subdomain "myapp" -Platform Render -RenderHost "my-app.onrender.com"
 .\scripts\setup-subdomain.ps1 -Subdomain "myapp" -Platform Railway -TargetHost "my-app.up.railway.app"
 .\scripts\setup-subdomain.ps1 -Subdomain "myapp" -Platform GitHubPages
+.\scripts\setup-search-indexing.ps1 -SiteUrl "https://myapp.tanisheesh.in"
 ```
 
 ---
