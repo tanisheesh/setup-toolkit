@@ -47,7 +47,7 @@
           dependency-review.yml           ← PR vulnerability & license gate
           secret-scan.yml                 ← Gitleaks secret detection
           labeler.yml                     ← auto-labels PRs by path
-          release.yml                     ← tag-based GitHub Release notes + automatic Zenodo DOI minting
+          release.yml                     ← tag-based Release notes + GHCR Docker push + automatic Zenodo DOI minting
           seo-ping.yml                    ← automatic IndexNow + Bing Webmaster indexing ping on deploy
           ai-review.yml                   ← optional BYOK AI PR reviewer (disabled unless ENABLE_AI_REVIEW=true)
           renovate.yml                    ← runs Renovate with custom bot user (BOT_TOKEN)
@@ -96,6 +96,7 @@ Fixed values (same for every repo):
 | Root domain | `tanisheesh.in` |
 | Author | Tanish Poddar |
 | GitHub Sponsors | `https://github.com/sponsors/tanisheesh` |
+| Buy Me a Coffee | `https://buymeacoffee.com/tanisheesh` |
 | ORCID iD (Research) | `https://orcid.org/0009-0008-3809-4192` |
 
 ---
@@ -211,11 +212,11 @@ Copy each file from `repo-template/` to the **same relative path** in the repo, 
 | `.coderabbit.yaml`, `.github/CODEOWNERS`, `PULL_REQUEST_TEMPLATE.md`, `ISSUE_TEMPLATE/*` | nothing (remove irrelevant `path_instructions` only if needed) |
 | `.github/labeler.yml` | adjust folder globs if repo uses non-standard dirs (e.g. `apps/web/**`, `apps/api/**`) |
 | `.github/workflows/ci.yml` | `CI_DIRS: "auto"` auto-discovers Node/Bun/pnpm, Python, Go, Flutter, and monorepo subdirs (`backend`, `frontend`, `sdk`, `proxy-go`, etc.). Override `CI_DIRS` only if needed, and add dummy build-time `env:` values if the build requires them |
-| `.github/workflows/codeql.yml`, `dependency-review.yml`, `secret-scan.yml`, `labeler.yml`, `release.yml`, `seo-ping.yml`, `ai-review.yml` | auto-run on public repos; `release.yml` automatically archives & mints Zenodo DOIs when `.zenodo.json` + `ZENODO_TOKEN` exist; `seo-ping.yml` automatically pings IndexNow + Bing when `INDEXNOW_KEY` is set. On private repos `setup-github-repo.ps1` sets `ENABLE_CODEQL` / `ENABLE_DEPENDENCY_REVIEW` if GHAS is enabled |
+| `.github/workflows/codeql.yml`, `dependency-review.yml`, `secret-scan.yml`, `labeler.yml`, `release.yml`, `seo-ping.yml`, `ai-review.yml` | auto-run on public repos; `release.yml` automatically builds & pushes `ghcr.io/<owner>/<repo>` when a root `Dockerfile` exists and mints Zenodo DOIs when `.zenodo.json` + `ZENODO_TOKEN` exist; `seo-ping.yml` automatically pings IndexNow + Bing when `INDEXNOW_KEY` is set. On private repos `setup-github-repo.ps1` sets `ENABLE_CODEQL` / `ENABLE_DEPENDENCY_REVIEW` if GHAS is enabled |
 | `.github/renovate.json`, `.github/workflows/renovate.yml` | nothing (auto-detects Node/Python/Docker/Actions; runs via `BOT_TOKEN` custom bot user). Remove any legacy `.github/dependabot.yml` or `.github/workflows/dependabot-auto-merge.yml` if present |
 | `.github/workflows/dependency-auto-merge.yml` | nothing (`AUTO_MERGE_MAJOR: "true"` merges every update that passes CI) |
 | `.github/workflows/maintenance-report.yml` | nothing. Email + alert secrets are set by `setup-github-repo.ps1` |
-| `.github/FUNDING.yml` | copy by default (`github: [tanisheesh]`) on Portfolio, OSS/CLI, and Research repos; **omit** on Client Websites and Private Products |
+| `.github/FUNDING.yml` | copy by default (`github: [tanisheesh]` + `buy_me_a_coffee: tanisheesh`) on Portfolio, OSS/CLI, and Research repos; **omit** on Client Websites and Private Products |
 
 Keep any repo-specific custom workflows (e.g. `bench.yml`, `release-sdk*.yml`) untouched unless they use deprecated Node 20 actions.
 
@@ -339,7 +340,7 @@ Check, then report to the user as a checklist:
 - [ ] `.env.example` present, `.gitignore` covers env files, no secrets in `git diff --cached`
 - [ ] Commits follow `guidelines/commit-style.md`, not pushed yet
 - [ ] `setup-github-repo.ps1`, `setup-vercel-project.ps1` (if Vercel), and `setup-subdomain.ps1` output reported verbatim
-- [ ] List human post-launch items for the user: Google Search Console + Bing Webmaster Tools sitemap submission, Zenodo GitHub toggle + release tag (if Research repo), Launch directories tailored from `guidelines/launch-distribution.md`, CodeRabbit app install (if first repo), traction numbers, or code/UI/SEO/test gaps discovered in Step 1
+- [ ] List post-launch items for the user: launch kit copy + Tier-1 platform targets from `guidelines/launch-distribution.md` (when asked to *"launch this"*, draft the 5 Launch Kit blocks and optionally pre-fill Tier-1 directories via browser handoff), Zenodo/GHCR release tag (`git tag v1.0.0 && git push origin v1.0.0`), CodeRabbit app install (if first repo), traction numbers, or code/UI/SEO/test gaps discovered in Step 1
 
 Report failures honestly with the exact error output. Don't mark a step done if it wasn't.
 

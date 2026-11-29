@@ -4,71 +4,95 @@
 
 </div>
 
-# 🚀 Open-Source, Product Launch & Research Distribution Playbook
+# 🚀 Visibility, Launch & Sponsorship Distribution Playbook
 
-Shipping great code is half the job. Use this checklist when launching a public product, open-source tool, CLI/SDK, or research artifact so real users, developers, and search engines find it.
-
----
-
-## 1. Pre-Launch Readiness (Check Before Posting Anywhere)
-
-- [ ] Live URL loads fast (`< 2.5s` mobile), `/api/health` returns `200 ok`, and footer shows live `All Systems Functional` + `♥ Sponsor`
-- [ ] `README.md` has a sharp 1-sentence pitch, clean 2-row badges, real numbers, and a short `< 45s` demo video/GIF (`/brag`)
-- [ ] High-intent GitHub Topics (8–12 tags from 4 buckets, zero generic stack spam) + `.github/FUNDING.yml` enabled
-- [ ] SEO baseline live: `sitemap.xml`, `robots.txt` (AI crawlers allowed), `/llms.txt`, real `404`, OG preview image (`1200×630`) verified
-- [ ] Interactive API docs live at `/api-docs` or `/docs` (if backend/API)
+Random directory spam brings zero active users and zero sponsorship revenue. Focus effort strictly on **Tier-1 high-intent channels** where real developers, self-hosters, and buyers adopt tools and sponsor maintainers.
 
 ---
 
-## 2. Where to Submit by Project Type
+## 1. Pre-Launch Conversion Readiness
 
-### A. Open-Source Tools & Self-Hosted Infrastructure
-*(Best fit: monitoring, dev tools, forensic engines, automation, CLIs)*
+Before posting anywhere, make sure visitors can **try in 10 seconds** and **sponsor in 2 clicks**:
 
-| Platform | URL | Why It Works & Tips |
+- [ ] Live URL loads fast (`< 2.5s` mobile), `/api/health` returns `200 ok`, and footer shows live `All Systems Functional`, `♥ Sponsor`, and `Buy Me a Coffee`
+- [ ] Self-hosted / backend apps ship a **1-command install** in `README.md` (`docker run ghcr.io/tanisheesh/<repo>:latest`, `pip install ...`, or `npx ...`) — `release.yml` builds & pushes GHCR automatically whenever a root `Dockerfile` exists
+- [ ] `README.md` has a crisp 1-sentence pitch, clean 2-row badges, real measured numbers, and a `< 45s` `/brag` launch video
+- [ ] High-intent GitHub Topics (8–12 tags from 4 buckets) + `.github/FUNDING.yml` (`GitHub Sponsors` + `Buy Me a Coffee`) active
+- [ ] SEO & AI-search live: `sitemap.xml`, `robots.txt` (AI crawlers allowed), `/llms.txt`, real `404`, `1200×630` OG image, and `setup-search-indexing.ps1` run (Google Search Console + Bing + IndexNow)
+- [ ] **Value-moment support nudge (optional, anti-slop):** On high-utility web apps, after a user completes a real outcome (e.g., exports a playlist, generates a report, downloads an app), show one calm, dismissible inline line: *"Saved you time? Help keep this tool free → GitHub Sponsors · Buy Me a Coffee."* Never use blocking popups or nag modals.
+
+---
+
+## 2. Monetization Channels (Dual Stack)
+
+| Audience | Channel | URL | Why |
+|---|---|---|---|
+| **Developers, OSS users & companies** | **GitHub Sponsors** | `https://github.com/sponsors/tanisheesh` | 0% GitHub fee, USD recurring/one-time tiers (`$5`–`$150/mo`), trusted by company engineering budgets |
+| **Non-GitHub web visitors & casual users** | **Buy Me a Coffee** | `https://buymeacoffee.com/tanisheesh` | 2-click card / Apple Pay / Google Pay tips without requiring a GitHub account |
+
+---
+
+## 3. Tier-1 Platforms (Highest Real Users + Sponsor Conversion)
+
+### A. Open-Source Tools, Infra & Self-Hosted Apps
+*(Best fit: monitoring, CLI tools, forensic engines, automation, dev infra)*
+
+| Platform | URL | Playbook |
 |---|---|---|
-| **Hacker News (`Show HN`)** | `news.ycombinator.com/submit` | Highest-intent engineering audience. Title format: `Show HN: <Name> – <plain technical pitch>`. Post a first comment explaining architecture, tradeoffs, and what surprised you while building it. |
-| **GitHub Awesome Lists** | `github.com/sindresorhus/awesome` | Submit focused PRs to category-matched curated lists (`awesome-selfhosted`, `awesome-fastapi`, `awesome-nextjs`, `awesome-cli-apps`, `awesome-monitoring`, `awesome-computer-vision`, `awesome-robotics`). Permanent organic stars + high-authority backlinks. |
-| **OpenAlternative** | `openalternative.co/submit` | Curated directory of open-source alternatives to commercial SaaS (great for tools replacing paid SaaS). |
-| **AlternativeTo** | `alternativeto.net` | List the tool explicitly as an open-source/free alternative to paid incumbents — ranks well in Google & AI recommendation queries. |
-| **DevHunt** | `devhunt.org` | Weekly launchpad built specifically for developer tools, APIs, and CLIs. |
-| **Console.dev** | `console.dev` | Curated weekly developer tools newsletter (submit clean OSS tools with zero marketing fluff). |
-| **Selfh.st** | `selfh.st` | Weekly self-hosted software digest (ideal for Docker / self-hosted apps). |
+| **Hacker News (`Show HN`)** | `news.ycombinator.com/submit` | **Highest ROI for dev tools & company sponsors.** Title: `Show HN: <Name> – <plain technical pitch>`. Immediately post a grounded technical first comment explaining architecture, tradeoffs, benchmarks, and why you built it. |
+| **Reddit Niche Communities** | `r/selfhosted` · `r/opensource` · `r/commandline` · `r/Python` · `r/golang` · `r/Ergonomics` | Value-first demo + 1-line Docker/install command + architecture breakdown. Never drop bare links; reply genuinely to feedback. |
+| **OpenAlternative** | `openalternative.co/submit` | High-intent directory of open-source alternatives to paid SaaS — attracts self-hosters and technical founders. |
+| **AlternativeTo** | `alternativeto.net` | Position explicitly as a free/open-source alternative to paid incumbents; ranks strongly in Google & AI assistant queries. |
+| **GitHub Awesome Lists** | `awesome-selfhosted` · `awesome-monitoring` · `awesome-cli-apps` · `awesome-fastapi` · `awesome-computer-vision` · `awesome-robotics` | Submit clean PRs matching each list's style guide. Compounds organic GitHub stars and authority backlinks every month. |
+| **Curated Newsletters** | `console.dev` · `selfh.st` | Read directly by senior engineers and homelab builders who actively sponsor open-source maintainers. |
 
-### B. Web Products, AI Apps & Consumer Tools
-*(Best fit: interactive web apps, AI studios, productivity tools)*
+### B. Visual Web Products & AI Apps
+*(Best fit: instant-try web studios, productivity tools, interactive demos)*
 
-| Platform | URL | Why It Works & Tips |
+| Platform | URL | Playbook |
 |---|---|---|
-| **Product Hunt** | `producthunt.com` | Strong launch-day spike + permanent backlink. Prepare 3 crisp screenshots, a `< 60s` `/brag` demo video, and an honest Maker comment. |
-| **Peerlist Launchpad** | `peerlist.io/launchpad` | High-engagement developer/builder community (especially strong across India & global indie builders). |
-| **Uneed / Fazier / MicroLaunch** | `uneed.best` · `fazier.com` · `microlaunch.net` | Clean indie product directories that drive steady discovery and early dofollow backlinks. |
-| **AI Tool Directories** *(AI apps only)* | `theresanaiforthat.com` · `futurepedia.io` | Submit only genuinely AI-powered tools with a working live demo. |
-| **Indie Hackers** | `indiehackers.com` | Share build-in-public story with real architecture decisions and real numbers. |
+| **Peerlist Launchpad** | `peerlist.io/launchpad` | Strongest Indian + global builder/founder community; drives GitHub stars, product feedback, and inbound paid work. |
+| **DevHunt** | `devhunt.org` | Weekly launchpad specifically for developer tools, APIs, and CLIs. |
+| **Product Hunt** | `producthunt.com` | Launch Tuesday–Thursday (00:01 PT) with 3 crisp screenshots, a `< 60s` `/brag` video, and an honest Maker comment. |
+| **Native Video on X & LinkedIn** | `x.com` · `linkedin.com` | Upload the `/brag` demo video natively (native video outperforms link previews), share a concrete engineering insight, and place the live URL + GitHub link cleanly. |
+| **Dev.to & Hashnode** | `dev.to` · `hashnode.com` | Publish an architecture deep dive (*"How I built X without Y"*) reusing Mermaid diagrams from `docs/ARCHITECTURE.md`. |
 
-### C. Technical Communities & Deep-Dive Writeups
-- **Dev.to & Hashnode:** Publish a technical breakdown (*"How I built X without Y"*, benchmarks, architecture diagrams from `docs/ARCHITECTURE.md`) linking back to the live app and GitHub repo.
-- **Reddit (strictly value-first, never link-drop spam):** Pick 1–2 relevant subreddits (`r/selfhosted`, `r/opensource`, `r/SideProject`, `r/webdev`, `r/Python`, `r/golang`, `r/computervision`, `r/robotics`, `r/LocalLLaMA`). Lead with what problem you solved, architecture details, and invite technical critique.
-- **LinkedIn & X:** Post the `/brag` launch video natively (native video outperforms external links), put the live demo + GitHub URL cleanly in the post/first comment.
-
-### D. Package Registries (CLIs, SDKs, Containers)
-- **Python:** PyPI (`pypi.org`) via trusted OIDC publishing in GitHub Actions
-- **Node / TS:** npm (`npmjs.com`) with provenance enabled
-- **Go:** Tag semver release so `pkg.go.dev` indexes module docs automatically
-- **Containers:** GitHub Container Registry (`ghcr.io/tanisheesh/<repo>`)
-- **CLI Tap:** Homebrew tap (`tanisheesh/homebrew-tap`) or Winget manifest for cross-platform installs
+### C. Tier-2 Secondary Directories (Optional SEO Backlinks Only)
+- `uneed.best`, `fazier.com`, `microlaunch.net`, `indiehackers.com`, and for genuine AI tools only: `theresanaiforthat.com` / `futurepedia.io`. Spend at most 15 minutes here — prioritize Tier-1 channels first.
 
 ---
 
-## 3. Research & Academic Software Archiving (Zenodo DOI + ORCID)
+## 4. Reusable Launch Kit Templates (For Agents & Manual Launches)
 
-For research prototypes, simulation engines, ML/geospatial pipelines, and open-hardware repos:
+When asked to **prepare a Launch Kit** (or *"launch this product"*) on any repo, generate these 5 ready-to-paste blocks grounded strictly in real code & measured numbers:
 
-1. Include **`CITATION.cff`** and **`.zenodo.json`** (both pre-populated with author `Tanish Poddar` and ORCID `0009-0008-3809-4192` from `repo-template/`).
-2. Ensure `ZENODO_TOKEN` is set in `setup-toolkit/.env` (`setup-github-repo.ps1` syncs it automatically as a repo secret — zero manual Zenodo GitHub toggles required).
-3. Publish a GitHub Release (`git tag v1.0.0 && git push origin v1.0.0`) — `release.yml` creates the GitHub Release, automatically archives the release tarball via the Zenodo REST API (reusing the same concept record on subsequent versions), mints a permanent **DOI** (`10.5281/zenodo.xxxxxxx`), and appends the DOI link directly to the GitHub Release notes.
-4. Paste the minted DOI into `README.md` Line 1 (`DOI` badge) and link the work in your **ORCID** (`https://orcid.org/0009-0008-3809-4192`) & **Google Scholar** profiles.
-5. For papers/code artifacts, optionally cross-link on **Papers With Code** / **Hugging Face** (for models/datasets) or **JOSS** (Journal of Open Source Software) when mature.
+1. **Show HN:**
+   - **Title:** `Show HN: {{PROJECT_NAME}} – {{concise technical pitch under 75 chars}}`
+   - **First Comment:** 3 short paragraphs — (a) exact problem that annoyed you, (b) key architecture decision & tradeoffs (citing real tech/numbers), (c) self-hosting / live demo link + honest known limitations + invite technical critique.
+2. **`r/selfhosted` / Niche Subreddit Post:**
+   - Plain title naming what it replaces/solves + `Docker Compose` / `ghcr.io/tanisheesh/<repo>` 1-liner + `< 45s` demo clip + explicit GPL-3.0 open-source & zero-telemetry note.
+3. **Product Hunt / Peerlist / DevHunt:**
+   - Tagline (`< 60` chars), short description (`< 260` chars), 3 topics, Maker comment.
+4. **AlternativeTo / OpenAlternative Positioning:**
+   - Exact incumbent(s) it replaces + 3 concrete differences (e.g. self-hosted, deterministic, zero vendor lock-in).
+5. **Awesome List PR Entry:**
+   - Target repository + exact 1-line Markdown bullet matching that list's format (`- [Name](url) - One-sentence factual description. \`License\` \`Lang\``).
+
+*(When `browse` is connected, an agent can pre-fill forms across Tier-1 platforms in your browser and hand off only the final Submit / Captcha confirmation.)*
+
+---
+
+## 5. Package Registries, Containers & Research Archiving
+
+### Packages & Containers (Product / OSS Repos)
+- **Docker (Automatic):** Any repo with a root `Dockerfile` automatically publishes `ghcr.io/tanisheesh/<repo>:<tag>` and `:latest` via `release.yml` on `git tag v*` (zero extra secrets).
+- **Python / Node / Go:** Publish Python packages to **PyPI** (trusted OIDC), JS/TS packages to **npm** (with provenance), and Go modules via semver tags (`pkg.go.dev` auto-indexes).
+
+### Research & Academic Software (Zenodo DOI + ORCID)
+1. Include **`CITATION.cff`** and **`.zenodo.json`** (pre-populated with `Tanish Poddar` and ORCID `0009-0008-3809-4192`).
+2. `setup-github-repo.ps1` syncs `ZENODO_TOKEN` automatically — zero manual Zenodo UI toggles required.
+3. Push a release tag (`git tag v1.0.0 && git push origin v1.0.0`) → `release.yml` automatically archives the release tarball via Zenodo REST API, reuses the same concept record on new versions, mints a permanent **DOI**, and appends it to the GitHub Release notes.
+4. Add the minted DOI badge to `README.md` Line 1 and link it on **ORCID** (`https://orcid.org/0009-0008-3809-4192`) and **Google Scholar**.
 
 ---
 

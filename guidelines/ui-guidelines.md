@@ -72,7 +72,8 @@ Every hosted portfolio web app (except `Client Website` repos, which preserve cl
 - **Real live health indicator (never fake green):** Poll `GET /api/health` (or backend `/health`) on mount with `cache: "no-store"` and a 5s timeout:
   - Green dot + **`All Systems Functional`** (linking to the health route) **only** when HTTP `200` and `status` is `"ok"` or `"healthy"`.
   - Neutral dot + `Checking status...` while loading; amber dot + `System Degraded` on failure/timeout.
-- **Footer navigation links:** Cleanly link `Privacy` (`/privacy`), `Terms` (`/terms`), `♥ Sponsor` (`https://github.com/sponsors/tanisheesh` — lightweight link, no render-blocking iframe widget), and `API Docs` (`/api-docs` or `/docs`) when the app exposes API endpoints.
+- **Footer navigation links:** Cleanly link `Privacy` (`/privacy`), `Terms` (`/terms`), `♥ Sponsor` (`https://github.com/sponsors/tanisheesh`), `Buy Me a Coffee` (`https://buymeacoffee.com/tanisheesh`) — lightweight links, zero render-blocking iframe widgets — and `API Docs` (`/api-docs` or `/docs`) when the app exposes API endpoints.
+- **Value-moment support nudge (optional, anti-slop):** On high-utility portfolio tools, you may show one subtle, dismissible 1-line note *after* a user completes a real action (e.g., exporting a file or finishing an analysis) linking GitHub Sponsors & Buy Me a Coffee. Never show popups, countdowns, or paywall nags on load.
 - **Real `404` & error boundary:** Always ship a genuine HTTP `404` page (`not-found.tsx`) with recovery links and a calm error boundary (`error.tsx`) with zero raw stack traces.
 
 ---
