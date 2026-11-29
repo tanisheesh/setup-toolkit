@@ -187,45 +187,45 @@ jobs:
 
           # 7. Legal pages
           today = datetime.date.today().isoformat()
-          (src / "privacy.md").write_text(
-              f"""# Privacy Policy
+          privacy_md = "\n".join([
+              "# Privacy Policy",
+              "",
+              f"Last updated: {today} · Applies to `setup-toolkit.tanisheesh.in`",
+              "",
+              "## 1. Data Collection",
+              "",
+              "This documentation website is a static site hosted on GitHub Pages. It does not require accounts, does not collect personal form data, and does not run third-party advertising trackers or tracking cookies.",
+              "",
+              "## 2. Hosting Logs",
+              "",
+              "GitHub Pages may temporarily process standard HTTP request metadata (such as IP address and user agent) strictly for delivery, security, and abuse prevention under GitHub's Privacy Statement.",
+              "",
+              "## 3. Contact",
+              "",
+              "For questions or removal requests, email [hi@tanisheesh.in](mailto:hi@tanisheesh.in).",
+              "",
+          ])
+          (src / "privacy.md").write_text(privacy_md, encoding="utf-8")
 
-Last updated: {today} · Applies to `setup-toolkit.tanisheesh.in`
-
-## 1. Data Collection
-
-This documentation website is a static site hosted on GitHub Pages. It does not require accounts, does not collect personal form data, and does not run third-party advertising trackers or tracking cookies.
-
-## 2. Hosting Logs
-
-GitHub Pages may temporarily process standard HTTP request metadata (such as IP address and user agent) strictly for delivery, security, and abuse prevention under GitHub's Privacy Statement.
-
-## 3. Contact
-
-For questions or removal requests, email [hi@tanisheesh.in](mailto:hi@tanisheesh.in).
-""",
-              encoding="utf-8",
-          )
-
-          (src / "terms.md").write_text(
-              f"""# Terms of Use
-
-Last updated: {today} · Applies to `setup-toolkit.tanisheesh.in`
-
-## 1. Open-Source License
-
-All templates, guidelines, and scripts in [tanisheesh/setup-toolkit](https://github.com/tanisheesh/setup-toolkit) are provided for reference and repository standardization under the repository's license.
-
-## 2. No Warranty
-
-Documentation and scripts are provided "as is" without warranties of any kind. Review scripts and DNS/API parameters before executing them against production infrastructure.
-
-## 3. Contact
-
-Questions regarding these terms can be sent to [hi@tanisheesh.in](mailto:hi@tanisheesh.in).
-""",
-              encoding="utf-8",
-          )
+          terms_md = "\n".join([
+              "# Terms of Use",
+              "",
+              f"Last updated: {today} · Applies to `setup-toolkit.tanisheesh.in`",
+              "",
+              "## 1. Open-Source License",
+              "",
+              "All templates, guidelines, and scripts in [tanisheesh/setup-toolkit](https://github.com/tanisheesh/setup-toolkit) are provided for reference and repository standardization under the repository's license.",
+              "",
+              "## 2. No Warranty",
+              "",
+              'Documentation and scripts are provided "as is" without warranties of any kind. Review scripts and DNS/API parameters before executing them against production infrastructure.',
+              "",
+              "## 3. Contact",
+              "",
+              "Questions regarding these terms can be sent to [hi@tanisheesh.in](mailto:hi@tanisheesh.in).",
+              "",
+          ])
+          (src / "terms.md").write_text(terms_md, encoding="utf-8")
           PY
 
       - name: Build static site with MkDocs Material
