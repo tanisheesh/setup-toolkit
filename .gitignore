@@ -6,5 +6,7 @@
 !.env.example
 .gsc-service-account.json
 *-service-account.json
+.mkdocs-src/
+site/
 
 # Tanish Poddar · tanisheesh.in · github.com/tanisheesh · hi@tanisheesh.in

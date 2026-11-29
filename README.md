@@ -21,6 +21,14 @@
 </p>
 
 <p align="center">
+  <a href="https://setup-toolkit.tanisheesh.in"><strong>Live Docs Site</strong></a> ·
+  <a href="AGENTS.md">Setup Playbook</a> ·
+  <a href="guidelines/dev-guidelines.md">Guidelines</a> ·
+  <a href="stack-templates">Stack Templates</a> ·
+  <a href="https://github.com/sponsors/tanisheesh">Sponsor</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/tanisheesh/setup-toolkit/actions/workflows/toolkit-ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/tanisheesh/setup-toolkit/toolkit-ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=Toolkit_CI" alt="Toolkit CI"></a>
   <img src="https://img.shields.io/badge/CodeQL-JS%2FTS_%C2%B7_Python_%C2%B7_Go-181717?style=flat-square&logo=github&logoColor=white" alt="CodeQL">
   <img src="https://img.shields.io/badge/Renovate-Yantra_[bot]-1A1F6C?style=flat-square&logo=renovate&logoColor=white" alt="Renovate">

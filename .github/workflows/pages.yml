@@ -1,0 +1,310 @@
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║  TANISH'S SETUP TOOLKIT · tanisheesh.in                              ║
+# ║  Builds & deploys the live docs website to GitHub Pages.             ║
+# ║  Live: https://setup-toolkit.tanisheesh.in                           ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+
+name: Deploy Docs Site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install MkDocs Material
+        run: pip install --no-cache-dir mkdocs-material
+
+      - name: Assemble docs from single-source repo files
+        run: |
+          python3 - <<'PY'
+          import datetime, pathlib, re, shutil
+
+          root = pathlib.Path(".")
+          src = root / ".mkdocs-src"
+          if src.exists():
+              shutil.rmtree(src)
+          (src / "guidelines").mkdir(parents=True)
+          (src / "templates").mkdir(parents=True)
+          (src / "assets").mkdir(parents=True)
+
+          # Dynamic copyright year script
+          (src / "assets" / "year.js").write_text(
+              'document.addEventListener("DOMContentLoaded",function(){var e=document.getElementById("tk-year");if(e)e.textContent=String(new Date().getFullYear());});\n',
+              encoding="utf-8",
+          )
+
+          def clean_md(text: str, strip_top_banner: bool = True) -> str:
+              if strip_top_banner:
+                  text = re.sub(
+                      r'^\s*<div align="center">\s*<sub><b>TANISH\'S SETUP TOOLKIT</b>.*?</div>\s*',
+                      "",
+                      text,
+                      count=1,
+                      flags=re.DOTALL,
+                  )
+              # Strip repeated author footer (rendered globally in site footer)
+              text = re.sub(
+                  r'\n---\s*\n+<div align="center">\s*<h3>Tanish Poddar</h3>.*?</div>\s*$',
+                  "\n",
+                  text,
+                  flags=re.DOTALL,
+              )
+              return text.strip() + "\n"
+
+          # 1. Overview (README.md)
+          readme = clean_md((root / "README.md").read_text(encoding="utf-8"))
+          readme_replacements = {
+              "](AGENTS.md)": "](playbook.md)",
+              "](repo-template)": "](templates/repo-template.md)",
+              "](stack-templates)": "](templates/stack-templates.md)",
+              "](scripts/setup-github-repo.ps1)": "](scripts.md#setup-github-repops1)",
+              "](scripts/setup-vercel-project.ps1)": "](scripts.md#setup-vercel-projectps1)",
+              "](scripts/setup-subdomain.ps1)": "](scripts.md#setup-subdomainps1)",
+              "](scripts/setup-search-indexing.ps1)": "](scripts.md#setup-search-indexingps1)",
+              "](.env.example)": "](scripts.md#environment-variables-envexample)",
+              'href="AGENTS.md"': 'href="playbook/"',
+              'href="guidelines/dev-guidelines.md"': 'href="guidelines/dev-guidelines/"',
+              'href="stack-templates"': 'href="templates/stack-templates/"',
+          }
+          for old, new in readme_replacements.items():
+              readme = readme.replace(old, new)
+          (src / "index.md").write_text(readme, encoding="utf-8")
+
+          # 2. Setup Playbook (AGENTS.md)
+          agents = clean_md((root / "AGENTS.md").read_text(encoding="utf-8"))
+          (src / "playbook.md").write_text(agents, encoding="utf-8")
+
+          # 3. Guidelines (guidelines/*.md)
+          for md in sorted((root / "guidelines").glob("*.md")):
+              content = clean_md(md.read_text(encoding="utf-8"))
+              (src / "guidelines" / md.name).write_text(content, encoding="utf-8")
+
+          # 4. Repo Mirror reference (repo-template/)
+          repo_files = sorted(
+              p.relative_to(root / "repo-template").as_posix()
+              for p in (root / "repo-template").rglob("*")
+              if p.is_file()
+          )
+          repo_lines = [
+              "# Repo Template Mirror (`repo-template/`)",
+              "",
+              "Every file inside `repo-template/` maps **1:1** to the same relative path inside a target repository.",
+              "",
+              "| Relative Path | View on GitHub |",
+              "|---|---|",
+          ]
+          for rel in repo_files:
+              url = f"https://github.com/tanisheesh/setup-toolkit/blob/main/repo-template/{rel}"
+              repo_lines.append(f"| `{rel}` | [Open template]({url}) |")
+          repo_lines.append("")
+          (src / "templates" / "repo-template.md").write_text("\n".join(repo_lines), encoding="utf-8")
+
+          # 5. Drop-in Stack Templates (stack-templates/) with copyable source
+          ext_lang = {
+              ".ts": "typescript",
+              ".tsx": "tsx",
+              ".json": "json",
+              ".yaml": "yaml",
+              ".yml": "yaml",
+          }
+          stack_lines = [
+              "# Drop-In Stack Templates (`stack-templates/`)",
+              "",
+              "Conditional, copy-ready starters for Next.js App Router, Playwright, Vercel security headers, and Render Blueprints.",
+              "",
+          ]
+          for p in sorted((root / "stack-templates").iterdir()):
+              if not p.is_file():
+                  continue
+              lang = ext_lang.get(p.suffix, "")
+              gh_url = f"https://github.com/tanisheesh/setup-toolkit/blob/main/stack-templates/{p.name}"
+              code = p.read_text(encoding="utf-8").rstrip()
+              stack_lines.extend([
+                  f"## `{p.name}`",
+                  "",
+                  f"[View raw file on GitHub]({gh_url})",
+                  "",
+                  f"```{lang}",
+                  code,
+                  "```",
+                  "",
+              ])
+          (src / "templates" / "stack-templates.md").write_text("\n".join(stack_lines), encoding="utf-8")
+
+          # 6. Automation Scripts & .env.example
+          scripts_lines = [
+              "# Automation Scripts & Environment Setup",
+              "",
+              "PowerShell automation scripts in `scripts/` configure GitHub repos, Vercel projects, GoDaddy subdomains, and search engine indexing in one pass.",
+              "",
+              "## Environment Variables (`.env.example`)",
+              "",
+              "Copy `.env.example` to `.env` (gitignored) and load into your shell before running scripts:",
+              "",
+              "```bash",
+              (root / ".env.example").read_text(encoding="utf-8").rstrip(),
+              "```",
+              "",
+          ]
+          for p in sorted((root / "scripts").glob("*.ps1")):
+              gh_url = f"https://github.com/tanisheesh/setup-toolkit/blob/main/scripts/{p.name}"
+              header_lines = []
+              for line in p.read_text(encoding="utf-8").splitlines():
+                  if line.startswith("#") or line.strip() == "":
+                      header_lines.append(line)
+                  else:
+                      break
+              scripts_lines.extend([
+                  f"## `{p.name}`",
+                  "",
+                  f"[View full script on GitHub]({gh_url})",
+                  "",
+                  "```powershell",
+                  "\n".join(header_lines).rstrip(),
+                  "```",
+                  "",
+              ])
+          (src / "scripts.md").write_text("\n".join(scripts_lines), encoding="utf-8")
+
+          # 7. Legal pages
+          today = datetime.date.today().isoformat()
+          (src / "privacy.md").write_text(
+              f"""# Privacy Policy
+
+Last updated: {today} · Applies to `setup-toolkit.tanisheesh.in`
+
+## 1. Data Collection
+
+This documentation website is a static site hosted on GitHub Pages. It does not require accounts, does not collect personal form data, and does not run third-party advertising trackers or tracking cookies.
+
+## 2. Hosting Logs
+
+GitHub Pages may temporarily process standard HTTP request metadata (such as IP address and user agent) strictly for delivery, security, and abuse prevention under GitHub's Privacy Statement.
+
+## 3. Contact
+
+For questions or removal requests, email [hi@tanisheesh.in](mailto:hi@tanisheesh.in).
+""",
+              encoding="utf-8",
+          )
+
+          (src / "terms.md").write_text(
+              f"""# Terms of Use
+
+Last updated: {today} · Applies to `setup-toolkit.tanisheesh.in`
+
+## 1. Open-Source License
+
+All templates, guidelines, and scripts in [tanisheesh/setup-toolkit](https://github.com/tanisheesh/setup-toolkit) are provided for reference and repository standardization under the repository's license.
+
+## 2. No Warranty
+
+Documentation and scripts are provided "as is" without warranties of any kind. Review scripts and DNS/API parameters before executing them against production infrastructure.
+
+## 3. Contact
+
+Questions regarding these terms can be sent to [hi@tanisheesh.in](mailto:hi@tanisheesh.in).
+""",
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Build static site with MkDocs Material
+        run: mkdocs build --strict
+
+      - name: Add CNAME, SEO, AI search, and IndexNow files
+        env:
+          INDEXNOW_KEY: ${{ vars.INDEXNOW_KEY }}
+        run: |
+          set -euo pipefail
+          printf 'setup-toolkit.tanisheesh.in\n' > site/CNAME
+
+          cat > site/robots.txt <<'EOF'
+          User-agent: *
+          Allow: /
+
+          User-agent: GPTBot
+          User-agent: OAI-SearchBot
+          User-agent: ChatGPT-User
+          User-agent: ClaudeBot
+          User-agent: PerplexityBot
+          User-agent: Google-Extended
+          Allow: /
+
+          Sitemap: https://setup-toolkit.tanisheesh.in/sitemap.xml
+          EOF
+
+          cat > site/llms.txt <<'EOF'
+          # Tanish's Setup Toolkit
+
+          > One engineering standard and AGENTS.md playbook to document, harden, test, SEO-optimize, and ship every repository.
+
+          ## Key Pages
+
+          - [Overview](https://setup-toolkit.tanisheesh.in/): Toolkit architecture, automated security/maintenance loop, and repo profiles.
+          - [Setup Playbook (AGENTS.md)](https://setup-toolkit.tanisheesh.in/playbook/): Step-by-step coding agent playbook for standardizing any repository.
+          - [Developer Guidelines](https://setup-toolkit.tanisheesh.in/guidelines/dev-guidelines/): Architecture, reusability, health endpoints, and OpenAPI docs.
+          - [UI & Anti-Slop Craft](https://setup-toolkit.tanisheesh.in/guidelines/ui-guidelines/): Design discipline, 4-state UI contract, and WCAG AA accessibility.
+          - [Security Guidelines](https://setup-toolkit.tanisheesh.in/guidelines/security-guidelines/): Boundary validation, auth/IDOR, HMAC webhooks, SSRF, and LLM safety.
+          - [Testing Pyramid](https://setup-toolkit.tanisheesh.in/guidelines/testing-guidelines/): Unit, integration, E2E Playwright, and static security verification.
+          - [SEO & AI Search](https://setup-toolkit.tanisheesh.in/guidelines/seo-guidelines/): Crawlability, sitemaps, AI crawlers, JSON-LD, and Search Console/IndexNow.
+          - [Launch & Distribution](https://setup-toolkit.tanisheesh.in/guidelines/launch-distribution/): ROI-ranked OSS launch playbook, GHCR Docker, and Zenodo DOI archiving.
+          - [Drop-In Stack Templates](https://setup-toolkit.tanisheesh.in/templates/stack-templates/): Copy-ready Next.js, Playwright, Vercel, and Render starters.
+          - [Automation Scripts](https://setup-toolkit.tanisheesh.in/scripts/): PowerShell scripts for GitHub, Vercel, GoDaddy DNS, and search indexing.
+
+          ## Source & Author
+
+          - [GitHub Repository](https://github.com/tanisheesh/setup-toolkit)
+          - [Author — Tanish Poddar](https://tanisheesh.in) (hi@tanisheesh.in)
+          - [GitHub Sponsors](https://github.com/sponsors/tanisheesh) · [Buy Me a Coffee](https://buymeacoffee.com/tanisheesh)
+          EOF
+
+          if [ -n "${INDEXNOW_KEY:-}" ]; then
+            printf '%s\n' "$INDEXNOW_KEY" > site/indexnow-key.txt
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+# ──────────────────────────────────────────────────────────────────────────
+#  Tanish Poddar
+#  Website   https://tanisheesh.in
+#  LinkedIn  https://linkedin.com/in/tanisheesh
+#  GitHub    https://github.com/tanisheesh
+#  Email     hi@tanisheesh.in
+# ──────────────────────────────────────────────────────────────────────────

@@ -1,0 +1,117 @@
+site_name: Tanish's Setup Toolkit
+site_url: https://setup-toolkit.tanisheesh.in
+site_description: One engineering standard and AGENTS.md playbook to document, harden, test, SEO-optimize, and ship every repository.
+site_author: Tanish Poddar
+repo_name: tanisheesh/setup-toolkit
+repo_url: https://github.com/tanisheesh/setup-toolkit
+edit_uri: edit/main/
+docs_dir: .mkdocs-src
+site_dir: site
+
+copyright: >-
+  &copy; <span id="tk-year">2026</span> |
+  <a href="https://tanisheesh.in" target="_blank" rel="noopener noreferrer">Tanish Poddar</a>
+  &mdash; crafted with <span style="color:#ef4444">&#10084;</span>
+  &middot; <a href="https://github.com/sponsors/tanisheesh" target="_blank" rel="noopener noreferrer">&#9829; Sponsor</a>
+  &middot; <a href="https://buymeacoffee.com/tanisheesh" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
+  &middot; <a href="/privacy/">Privacy</a>
+  &middot; <a href="/terms/">Terms</a>
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: black
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+  font:
+    text: Inter
+    code: JetBrains Mono
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - toc.follow
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+extra:
+  social:
+    - icon: fontawesome/solid/globe
+      link: https://tanisheesh.in
+      name: Website
+    - icon: fontawesome/brands/github
+      link: https://github.com/tanisheesh
+      name: GitHub
+    - icon: fontawesome/brands/linkedin
+      link: https://linkedin.com/in/tanisheesh
+      name: LinkedIn
+    - icon: fontawesome/solid/heart
+      link: https://github.com/sponsors/tanisheesh
+      name: GitHub Sponsors
+    - icon: fontawesome/solid/mug-hot
+      link: https://buymeacoffee.com/tanisheesh
+      name: Buy Me a Coffee
+    - icon: fontawesome/brands/orcid
+      link: https://orcid.org/0009-0008-3809-4192
+      name: ORCID
+
+extra_javascript:
+  - assets/year.js
+
+nav:
+  - Overview: index.md
+  - Setup Playbook: playbook.md
+  - Guidelines:
+      - Developer Guidelines: guidelines/dev-guidelines.md
+      - UI & Anti-Slop Craft: guidelines/ui-guidelines.md
+      - Security Guidelines: guidelines/security-guidelines.md
+      - Testing Pyramid: guidelines/testing-guidelines.md
+      - SEO & AI Search: guidelines/seo-guidelines.md
+      - Launch & Distribution: guidelines/launch-distribution.md
+      - Commit Style: guidelines/commit-style.md
+  - Templates:
+      - Repo Mirror (repo-template/): templates/repo-template.md
+      - Drop-In Starters (stack-templates/): templates/stack-templates.md
+  - Scripts & Automation: scripts.md
+  - Legal:
+      - Privacy Policy: privacy.md
+      - Terms of Use: terms.md
