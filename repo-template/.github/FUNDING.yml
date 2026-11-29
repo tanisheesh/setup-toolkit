@@ -10,7 +10,7 @@
 # also enables the Sponsor button globally on every repo without its own override.
 
 github: [tanisheesh]
-# buy_me_a_coffee: tanisheesh
+buy_me_a_coffee: tanisheesh
 # ko_fi: tanisheesh
 # patreon: tanisheesh
 # custom: ["https://tanisheesh.in"]

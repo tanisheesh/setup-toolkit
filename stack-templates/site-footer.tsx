@@ -15,6 +15,8 @@ export interface SiteFooterProps {
   termsHref?: string | null;
   /** GitHub Sponsors URL (defaults to Tanish's Sponsors profile; pass null on Client Websites). */
   sponsorHref?: string | null;
+  /** Buy Me a Coffee URL for non-GitHub visitors (defaults to Tanish's page; pass null on Client Websites). */
+  coffeeHref?: string | null;
   /** Optional extra Tailwind classes for layout integration. */
   className?: string;
 }
@@ -40,6 +42,7 @@ export function SiteFooter({
   privacyHref = "/privacy",
   termsHref = "/terms",
   sponsorHref = "https://github.com/sponsors/tanisheesh",
+  coffeeHref = "https://buymeacoffee.com/tanisheesh",
   className = "",
 }: SiteFooterProps) {
   const [health, setHealth] = useState<HealthState>("checking");
@@ -173,6 +176,22 @@ export function SiteFooter({
                   ♥
                 </span>
                 <span>Sponsor</span>
+              </a>
+            </>
+          ) : null}
+
+          {coffeeHref ? (
+            <>
+              <span aria-hidden="true" className="text-neutral-400 dark:text-neutral-600">
+                ·
+              </span>
+              <a
+                href={coffeeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={linkClass}
+              >
+                Buy Me a Coffee
               </a>
             </>
           ) : null}

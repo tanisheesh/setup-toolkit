@@ -25,6 +25,7 @@
   <img src="https://img.shields.io/badge/CodeQL-JS%2FTS_%C2%B7_Python_%C2%B7_Go-181717?style=flat-square&logo=github&logoColor=white" alt="CodeQL">
   <img src="https://img.shields.io/badge/Renovate-Yantra_[bot]-1A1F6C?style=flat-square&logo=renovate&logoColor=white" alt="Renovate">
   <a href="https://github.com/sponsors/tanisheesh"><img src="https://img.shields.io/badge/Sponsor-GitHub_Sponsors-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white" alt="Sponsor"></a>
+  <a href="https://buymeacoffee.com/tanisheesh"><img src="https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
   <br>
   <img src="https://img.shields.io/badge/PowerShell-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell">
   <img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel">

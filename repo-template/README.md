@@ -58,6 +58,7 @@
   <!-- <a href="https://doi.org/10.5281/zenodo.{{ZENODO_ID}}"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.{{ZENODO_ID}}-007EC6?style=flat-square" alt="DOI"></a> -->
   <img src="https://img.shields.io/badge/License-GPL--3.0-{{BRAND_COLOR_NO_HASH}}?style=flat-square" alt="License">
   <a href="https://github.com/sponsors/tanisheesh"><img src="https://img.shields.io/badge/Sponsor-GitHub_Sponsors-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white" alt="Sponsor"></a>
+  <a href="https://buymeacoffee.com/tanisheesh"><img src="https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
   <br>
   <!-- LINE 2: Core tech stack actually used (NO version numbers, delete what doesn't apply) -->
   <img src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=next.js&logoColor=white" alt="Next.js">
