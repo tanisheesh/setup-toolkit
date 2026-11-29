@@ -376,7 +376,7 @@ function Sync-RepoRuleset($repoName) {
     }
 
     try {
-        $existing = @(Invoke-RestMethod -Method GET -Uri "$base?targets=branch,tag" -Headers (Get-Headers))
+        $existing = @(Invoke-RestMethod -Method GET -Uri "${base}?targets=branch,tag" -Headers (Get-Headers))
         $match = $existing | Where-Object { $_.name -eq $rulesetName -and $_.target -eq "branch" } | Select-Object -First 1
 
         $appliedBranch = $false
