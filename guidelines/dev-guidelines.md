@@ -109,7 +109,7 @@ Expose live OpenAPI documentation + JSON spec whenever the app has backend/API r
 1. **Atomic commits:** Split work into logical, reviewable units following [commit-style.md](commit-style.md). Avoid giant `"update"` commits.
 2. **Secrets stay out of Git:** Never commit `.env*` files. Every new env var goes into `.env.example` with an empty value and source comment.
 3. **`main` is always deployable:** Do larger features/refactors on `feat/`, `fix/`, `refactor/`, `docs/`, `chore/`, or `test/` branches and merge via PR.
-4. **PR hygiene:** Use plain-English **past-tense** PR titles (no emojis/issue hashes in PR titles), check off the PR template, and ensure CI + CodeQL + Dependency Review + tests pass before merging.
+4. **PR hygiene:** Write PR titles in the commit format (`<emoji> [#issue] [scope:] <present tense lowercase message>`), because squash merges use the PR title as the commit on `main`, check off the PR template, and ensure CI + CodeQL + Dependency Review + tests pass before merging.
 
 ---
 

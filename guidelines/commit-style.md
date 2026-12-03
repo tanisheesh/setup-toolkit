@@ -29,6 +29,14 @@
 🐛 #44 cli: fix wrong variables in help command
 ```
 
+**Pull request titles**
+
+Repos squash-merge with `PR_TITLE` as the commit title, so the PR title becomes the commit on `main`. Write it in the same format:
+
+```text
+🐛 worker: fix deaf socket after reconnect
+```
+
 ## 😀 Emojis & Their Meanings
 
 | Emoji | Meaning | Description |
