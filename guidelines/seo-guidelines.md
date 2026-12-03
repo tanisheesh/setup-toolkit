@@ -30,7 +30,7 @@ Never polish copy on a page crawlers cannot render. Fix these first, in order:
 
 ## 2. On-Page Semantics, Structured Data & AI Search
 
-- **Unique `<title>` & meta description per page:** Keyword first, `< 60` chars title (`%s | Brand`), `150–160` chars description written for click-through, plus OpenGraph & Twitter card metadata with a `1200×630` image (`summary_large_image`) and `max-image-preview:large`.
+- **Unique `<title>` & meta description per page:** Keyword first, `< 60` chars title (`%s | Brand`), `150–160` chars description written for click-through, plus OpenGraph & Twitter card metadata with a `1200×630` image (`summary_large_image`) and `max-image-preview:large`. Generate the image with `stack-templates/opengraph-image.tsx` (Next.js renders it at build time and adds the `og:image` tags) instead of a hand-made PNG that goes stale.
 - **Strict heading tree:** Exactly **one `<h1>`** per page matching the page intent, followed by ordered `<h2>` / `<h3>` (never pick heading tags for font size).
 - **Grounded JSON-LD (`<script type="application/ld+json">`):**
   - `WebSite` / `SoftwareApplication` on product homepages; `Person` with `sameAs` links (`tanisheesh.in`, GitHub, LinkedIn, ORCID) on author/about pages; `BreadcrumbList` matching visible breadcrumbs on inner pages; `FAQPage` only for real visible Q&As.

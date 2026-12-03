@@ -65,6 +65,7 @@
       sitemap.ts                          → <repo>/src/app/sitemap.ts (canonical dynamic sitemap)
       llms-route.ts                       → <repo>/src/app/llms.txt/route.ts (AI search markdown index)
       indexnow-route.ts                   → <repo>/src/app/indexnow-key.txt/route.ts (Bing/ChatGPT IndexNow verification)
+      opengraph-image.tsx                 → <repo>/src/app/opengraph-image.tsx (1200×630 social preview card, rendered at build)
       not-found.tsx                       → <repo>/src/app/not-found.tsx (real HTTP 404 page)
       error.tsx                           → <repo>/src/app/error.tsx (graceful error boundary)
       privacy-page.tsx                    → <repo>/src/app/privacy/page.tsx (grounded Privacy Policy)
@@ -233,7 +234,7 @@ Keep any repo-specific custom workflows (e.g. `bench.yml`, `release-sdk*.yml`) u
   - Copy/fill `stack-templates/not-found.tsx` → `<repo>/src/app/not-found.tsx` (real HTTP `404`), `stack-templates/error.tsx` → `<repo>/src/app/error.tsx`, `stack-templates/privacy-page.tsx` → `<repo>/src/app/privacy/page.tsx`, and `stack-templates/terms-page.tsx` → `<repo>/src/app/terms/page.tsx` (or framework equivalents).
 - **Public web app missing SEO & AI search baseline (see `guidelines/seo-guidelines.md`, or run `/vibe-seo` if that skill is installed):**
   - Copy/fill `stack-templates/robots.ts` → `<repo>/src/app/robots.ts` (unblocks Googlebot + AI crawlers, links sitemap), `stack-templates/sitemap.ts` → `<repo>/src/app/sitemap.ts`, `stack-templates/llms-route.ts` → `<repo>/src/app/llms.txt/route.ts`, and `stack-templates/indexnow-route.ts` → `<repo>/src/app/indexnow-key.txt/route.ts`.
-  - Ensure `metadataBase`, per-page titles (`< 60` chars), descriptions (`150–160` chars), self-referencing canonicals, `1200×630` OG/Twitter card, single `<h1>`, and truthful JSON-LD (`SoftwareApplication` / `Person`) exist in server-rendered HTML.
+  - Ensure `metadataBase`, per-page titles (`< 60` chars), descriptions (`150–160` chars), self-referencing canonicals, `1200×630` OG/Twitter card (copy/fill `stack-templates/opengraph-image.tsx` → `<repo>/src/app/opengraph-image.tsx` and set `twitter: { card: "summary_large_image" }` in the root layout metadata), single `<h1>`, and truthful JSON-LD (`SoftwareApplication` / `Person`) exist in server-rendered HTML.
 - **Web app / backend with API routes missing interactive OpenAPI docs:**
   - **Next.js App Router:** copy/fill `stack-templates/openapi-route.ts` → `<repo>/src/app/api/openapi.json/route.ts` and `stack-templates/api-docs-route.ts` → `<repo>/src/app/api-docs/route.ts` (zero extra deps, Scalar viewer).
   - **FastAPI:** ensure built-in `/docs` & `/openapi.json` have `title`, `description`, `contact` (`https://tanisheesh.in`), and typed response schemas.
@@ -342,7 +343,7 @@ Check, then report to the user as a checklist:
 - [ ] `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `ACCESSIBILITY.md` (if UI repo), `CITATION.cff` + `.zenodo.json` (if Research repo), and `docs/PRD.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `SETUP.md`, `DEPLOY.md` (plus `USAGE.md` if CLI/SDK/API) exist, with no `{{` and no `<!--` left
   (`grep -rn "{{\|<!--" *.md docs/`)
 - [ ] README badges have zero inner whitespace inside `<a><img></a>` (no stray blue underlines), Line 1 has uniform `shields.io` status/license/Sponsor/Buy Me a Coffee badges, and Line 2 has tech stack names with **no version numbers**
-- [ ] Hosted web apps expose `GET /api/health` (`200 ok`), real HTTP `404` (`not-found.tsx`), `error.tsx`, `/privacy`, `/terms`, `robots.txt` (AI crawlers allowed), `sitemap.xml`, `/llms.txt`, `/indexnow-key.txt`, dynamic portfolio footer (`© <year> | Tanish Poddar — crafted with ❤` + `♥ Sponsor` + `Buy Me a Coffee` + live `All Systems Functional`, exempt on Client Websites), and interactive `/api-docs` (or FastAPI `/docs`) when API routes exist
+- [ ] Hosted web apps expose `GET /api/health` (`200 ok`), real HTTP `404` (`not-found.tsx`), `error.tsx`, `/privacy`, `/terms`, `robots.txt` (AI crawlers allowed), `sitemap.xml`, `/llms.txt`, `/indexnow-key.txt`, a `1200×630` `og:image` from `opengraph-image.tsx`, dynamic portfolio footer (`© <year> | Tanish Poddar — crafted with ❤` + `♥ Sponsor` + `Buy Me a Coffee` + live `All Systems Functional`, exempt on Client Websites), and interactive `/api-docs` (or FastAPI `/docs`) when API routes exist
 - [ ] Every generated Markdown doc ends with the author footer (name, website, LinkedIn, GitHub, email)
 - [ ] `.coderabbit.yaml`, `.editorconfig`, `.github/CODEOWNERS`, `.github/FUNDING.yml` (non-client/non-private), `labeler.yml`, PR/issue templates, `renovate.json`, and workflows (`ci`, `codeql`, `dependency-review`, `secret-scan`, `labeler`, `release`, `seo-ping`, `renovate`, `dependency-auto-merge`, `maintenance-report`, `repo-traffic`) are configured
 - [ ] CI + test + security checks pass locally (or failures reported honestly to the user)

@@ -66,6 +66,21 @@ test.describe("smoke, layout, and accessibility", () => {
     expect(notFoundRes.status()).toBe(404);
   });
 
+  test("homepage exposes a working 1200×630 social preview card", async ({ page, request }) => {
+    await page.goto("/");
+    const ogImage = await page.locator('meta[property="og:image"]').first().getAttribute("content");
+    expect(ogImage, "missing og:image (add src/app/opengraph-image.tsx)").toBeTruthy();
+    await expect(page.locator('meta[property="og:image:width"]').first()).toHaveAttribute("content", "1200");
+    await expect(page.locator('meta[property="og:image:height"]').first()).toHaveAttribute("content", "630");
+    await expect(page.locator('meta[name="twitter:card"]').first()).toHaveAttribute("content", "summary_large_image");
+
+    // og:image is absolute on the production domain (metadataBase); fetch the same path locally.
+    const { pathname, search } = new URL(ogImage!, page.url());
+    const imageRes = await request.get(`${pathname}${search}`);
+    expect(imageRes.status()).toBe(200);
+    expect(imageRes.headers()["content-type"]).toContain("image/");
+  });
+
   // Portfolio sites: verify dynamic copyright footer, support links, and live health status.
   // Remove or adapt this test for Client Websites with custom client footers.
   test("footer renders dynamic year, author/support links, and live status", async ({ page }) => {

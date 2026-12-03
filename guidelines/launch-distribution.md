@@ -18,7 +18,7 @@ Before posting anywhere, make sure visitors can **try in 10 seconds** and **spon
 - [ ] Self-hosted / backend apps ship a **1-command install** in `README.md` (`docker run ghcr.io/tanisheesh/<repo>:latest`, `pip install ...`, or `npx ...`) — `release.yml` builds & pushes GHCR automatically whenever a root `Dockerfile` exists
 - [ ] `README.md` has a crisp 1-sentence pitch, clean 2-row badges, real measured numbers, and a `< 45s` `/brag` launch video
 - [ ] High-intent GitHub Topics (8–12 tags from 4 buckets), clean About ⚙️ sidebar (`Releases`/`Packages`/`Deployments` toggled honestly), custom `1280×640px` GitHub Social Preview image, and `.github/FUNDING.yml` (`GitHub Sponsors` + `Buy Me a Coffee`) active
-- [ ] SEO & AI-search live: `sitemap.xml`, `robots.txt` (AI crawlers allowed), `/llms.txt`, real `404`, `1200×630` OG image, and `setup-search-indexing.ps1` run (Google Search Console + Bing + IndexNow)
+- [ ] SEO & AI-search live: `sitemap.xml`, `robots.txt` (AI crawlers allowed), `/llms.txt`, real `404`, `1200×630` OG image (`stack-templates/opengraph-image.tsx`; check the preview at `opengraph.xyz` before posting), and `setup-search-indexing.ps1` run (Google Search Console + Bing + IndexNow)
 - [ ] **Value-moment support nudge (optional, anti-slop):** On high-utility web apps, after a user completes a real outcome (e.g., exports a playlist, generates a report, downloads an app), show one calm, dismissible inline line: *"Saved you time? Help keep this tool free → GitHub Sponsors · Buy Me a Coffee."* Never use blocking popups or nag modals.
 
 ---
