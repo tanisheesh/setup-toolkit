@@ -50,7 +50,12 @@ export function SiteFooter({
 
   useEffect(() => {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    // A 5s timeout counts as degraded; an unmount abort does not.
+    let timedOut = false;
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 5000);
 
     async function checkHealth() {
       try {
@@ -69,7 +74,7 @@ export function SiteFooter({
             : undefined;
         setHealth(status === "ok" || status === "healthy" ? "ok" : "degraded");
       } catch {
-        if (!controller.signal.aborted) {
+        if (timedOut || !controller.signal.aborted) {
           setHealth("degraded");
         }
       } finally {
