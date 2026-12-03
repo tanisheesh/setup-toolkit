@@ -6,7 +6,7 @@
 
 # 🔍 SEO & AI Search Guidelines
 
-Every public hosted web app should be crawlable, indexable, and citable by both **Google / Bing** and **AI search engines (ChatGPT, Perplexity, Gemini, Claude)**. For a full 20-point live crawl audit on an existing site, run the installed `/vibe-seo` skill.
+Every public hosted web app should be crawlable, indexable, and citable by both **Google / Bing** and **AI search engines (ChatGPT, Perplexity, Gemini, Claude)**. For a full 20-point live crawl audit on an existing site, run the `/vibe-seo` skill if it is installed (otherwise work through this checklist by hand).
 
 ---
 
