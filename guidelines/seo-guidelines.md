@@ -34,6 +34,7 @@ Never polish copy on a page crawlers cannot render. Fix these first, in order:
 - **Strict heading tree:** Exactly **one `<h1>`** per page matching the page intent, followed by ordered `<h2>` / `<h3>` (never pick heading tags for font size).
 - **Grounded JSON-LD (`<script type="application/ld+json">`):**
   - `WebSite` / `SoftwareApplication` on product homepages; `Person` with `sameAs` links (`tanisheesh.in`, GitHub, LinkedIn, ORCID) on author/about pages; `BreadcrumbList` matching visible breadcrumbs on inner pages; `FAQPage` only for real visible Q&As.
+  - Research / Academic project pages: `SoftwareSourceCode` (`codeRepository`, `programmingLanguage`, `license`, `identifier` = Zenodo DOI, `author` with the ORCID URL in `sameAs`) and `ScholarlyArticle` for any published paper or preprint.
   - **Hard rule:** NEVER fabricate `AggregateRating`, `Review`, user counts, or testimonials.
 - **Internal linking:** Every public page reachable within 3 clicks of `/` via real `<a href>` links (zero orphan pages, zero `<div onClick>` navigation).
 - **`/llms.txt` (`stack-templates/llms-route.ts`):** Serve a concise markdown index of the site and its key URLs at `/llms.txt` (and optionally `/llms-full.txt` for docs-heavy tools) kept in sync with routes.

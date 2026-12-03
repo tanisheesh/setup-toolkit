@@ -22,7 +22,7 @@
        NEVER include version numbers on tech badges (e.g. "Next.js", not "Next.js 16").
   4. Delete any section or link that doesn't apply (e.g. API Docs if no backend API,
      Demo if no video yet, By the Numbers if no verified numbers, Traction if zero users,
-     Live stats on Private Product repos).
+     Live stats on Private Product repos, Citation on non-research repos).
      NEVER include a Quick Start / local install guide here — keep that
      in docs/SETUP.md and end-user API/CLI guides in docs/USAGE.md.
   5. Keep the file crisp (~130-160 rendered lines max).
@@ -195,6 +195,28 @@ it like a product pitch, not a feature list.}}
 | {{e.g. PyPI downloads}} | {{number}} |
 | {{e.g. PRs reviewed}} | {{number}} |
 | {{e.g. Messages/day}} | {{number}} |
+
+---
+
+## Citation
+
+<!-- Research / Academic repos only; delete on every other profile. Use the Zenodo concept DOI
+     (it resolves to the latest version and cites all versions). GitHub's "Cite this repository"
+     button is generated from CITATION.cff automatically. Add the JOSS / arXiv entry here once
+     a paper is published. -->
+
+If you use {{PROJECT_NAME}} in your research, please cite it:
+
+```bibtex
+@software{poddar_{{REPO_NAME}},
+  author    = "Poddar, Tanish",
+  title     = "{{PROJECT_NAME}}",
+  year      = "{{YYYY}}",
+  publisher = "Zenodo",
+  doi       = "10.5281/zenodo.{{ZENODO_ID}}",
+  url       = "https://doi.org/10.5281/zenodo.{{ZENODO_ID}}"
+}
+```
 
 ---
 

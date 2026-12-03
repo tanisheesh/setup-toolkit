@@ -79,7 +79,7 @@
       security-guidelines.md              ← app/API/LLM security rules (mandatory)
       testing-guidelines.md               ← 4-layer testing pyramid (mandatory)
       seo-guidelines.md                   ← Google + AI search SEO & E-E-A-T rules (mandatory for public web apps)
-      launch-distribution.md              ← OSS directories, Show HN, Peerlist, Awesome lists & Zenodo playbook
+      launch-distribution.md              ← OSS directories, Show HN, Peerlist, Awesome lists, Zenodo & research discovery playbook
     scripts/
       setup-github-repo.ps1               ← GitHub metadata, ruleset, labels, security, secrets (incl. Zenodo & IndexNow)
       setup-vercel-project.ps1            ← Vercel project runtime, security & region optimization
@@ -166,7 +166,7 @@ Also ask: *"Which steps should I run: docs & runtime AGENTS.md / web shell & SEO
 ### Repo Profiles (Adjust Standards by Type)
 
 - **Portfolio (default public):** `GPL-3.0` + GitHub Sponsors & Buy Me a Coffee (`FUNDING.yml` + footer links + README badges), `*.tanisheesh.in`, SEO/AI-search & legal pages, full docs + promo demo + CodeQL/Gitleaks.
-- **Research / Academic:** Same as Portfolio/OSS **plus** `CITATION.cff` + `.zenodo.json` (pre-filled with ORCID `0009-0008-3809-4192`) and Zenodo DOI badge slot on README Line 1.
+- **Research / Academic:** Same as Portfolio/OSS **plus** `CITATION.cff` + `.zenodo.json` (pre-filled with ORCID `0009-0008-3809-4192`), the Zenodo DOI badge slot on README Line 1, the README **Citation** section, and the research discovery steps in `guidelines/launch-distribution.md` §6.
 - **Private Product:** Omit `GPL-3.0` & Sponsors; keep internal architecture/runbooks sharp; note CodeQL/Dependency Review skip unless GHAS is enabled; never expose stealth URLs/secrets.
 - **Client Website:** Preserve client branding, custom client domain, client footer/legal pages, and client license/copyright (do not force `GPL-3.0`, Sponsors, or `*.tanisheesh.in`).
 - **OSS Package / CLI:** Include `docs/USAGE.md` with install, flags/SDK signatures, GitHub Sponsors & Buy Me a Coffee, and release/registry checklist; omit UI-only files if no frontend exists.
@@ -202,7 +202,7 @@ Copy each file from `repo-template/` to the **same relative path** in the repo, 
    - `USAGE.md`: include **only** when the repo ships a CLI, SDK/library, or public API; delete it for standard web apps.
 9. **CHANGELOG.md:** build the first entry from `git log --oneline` using the emoji → section map in its comment. Use version `1.0.0` and today's date unless tags exist.
 10. **CONTRIBUTING.md / SECURITY.md / CODE_OF_CONDUCT.md / ACCESSIBILITY.md:** fill placeholders (`project name`, `live URL`, real install/check commands, `.env` vs `.env.local`, honest scope & accessibility limitations). Keep `ACCESSIBILITY.md` for repos with a UI; delete it for pure CLI/backend repos.
-11. **Research / Academic repos (`CITATION.cff` & `.zenodo.json`):** keep and fill both files (ORCID `0009-0008-3809-4192` pre-populated) when the repo is a research prototype, simulation, ML/geospatial pipeline, or open-hardware artifact; delete both on non-research repos.
+11. **Research / Academic repos (`CITATION.cff` & `.zenodo.json`):** keep and fill both files (ORCID `0009-0008-3809-4192` pre-populated) when the repo is a research prototype, simulation, ML/geospatial pipeline, or open-hardware artifact, and fill the README **Citation** section once the Zenodo DOI exists; delete both files and the Citation section on non-research repos.
 12. If the repo has no `.env.example`, create one: variable **names** only, with empty values and a short comment on where to get each.
 13. Make sure `.gitignore` covers `.env`, `.env.local`, `.env.*.local`, and `brag-output/` (unless keeping raw `/brag` assets intentionally).
 
@@ -352,7 +352,7 @@ Check, then report to the user as a checklist:
 - [ ] `.env.example` present, `.gitignore` covers env files, no secrets in `git diff --cached`
 - [ ] Commits follow `guidelines/commit-style.md`, not pushed yet
 - [ ] `setup-github-repo.ps1`, `setup-vercel-project.ps1` (if Vercel), `setup-subdomain.ps1`, and `setup-search-indexing.ps1` output reported verbatim
-- [ ] List post-launch items for the user: launch kit copy + Tier-1 platform targets from `guidelines/launch-distribution.md` (when asked to *"launch this"*, draft the 5 Launch Kit blocks and optionally pre-fill Tier-1 directories via browser handoff), Zenodo/GHCR release tag (`git tag v1.0.0 && git push origin v1.0.0`), CodeRabbit app install (if first repo), traction numbers, or code/UI/SEO/test gaps discovered in Step 1
+- [ ] List post-launch items for the user: launch kit copy + Tier-1 platform targets from `guidelines/launch-distribution.md` (when asked to *"launch this"*, draft the Launch Kit blocks and optionally pre-fill Tier-1 directories via browser handoff), research discovery steps for Research repos (Software Heritage, Hugging Face, arXiv, JOSS from §6), Zenodo/GHCR release tag (`git tag v1.0.0 && git push origin v1.0.0`), CodeRabbit app install (if first repo), traction numbers, or code/UI/SEO/test gaps discovered in Step 1
 
 Report failures honestly with the exact error output. Don't mark a step done if it wasn't.
 

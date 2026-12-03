@@ -64,7 +64,7 @@ Before posting anywhere, make sure visitors can **try in 10 seconds** and **spon
 
 ## 4. Reusable Launch Kit Templates (For Agents & Manual Launches)
 
-When asked to **prepare a Launch Kit** (or *"launch this product"*) on any repo, generate these 5 ready-to-paste blocks grounded strictly in real code & measured numbers:
+When asked to **prepare a Launch Kit** (or *"launch this product"*) on any repo, generate these ready-to-paste blocks grounded strictly in real code & measured numbers (block 6 only on Research repos):
 
 1. **Show HN:**
    - **Title:** `Show HN: {{PROJECT_NAME}} – {{concise technical pitch under 75 chars}}`
@@ -77,6 +77,8 @@ When asked to **prepare a Launch Kit** (or *"launch this product"*) on any repo,
    - Exact incumbent(s) it replaces + 3 concrete differences (e.g. self-hosted, deterministic, zero vendor lock-in).
 5. **Awesome List PR Entry:**
    - Target repository + exact 1-line Markdown bullet matching that list's format (`- [Name](url) - One-sentence factual description. \`License\` \`Lang\``).
+6. **Research Kit (Research repos only):**
+   - JOSS `paper.md` draft (at minimum *Summary* and *Statement of need*, following the current JOSS template) built only from the repo's real method and results, a 3-sentence `r/MachineLearning [P]`-style post, and a Hugging Face model/dataset card or Space README when ML artifacts exist.
 
 *(When `browse` is connected, an agent can pre-fill forms across Tier-1 platforms in your browser and hand off only the final Submit / Captcha confirmation.)*
 
@@ -93,6 +95,25 @@ When asked to **prepare a Launch Kit** (or *"launch this product"*) on any repo,
 2. `setup-github-repo.ps1` syncs `ZENODO_TOKEN` automatically — zero manual Zenodo UI toggles required.
 3. Push a release tag (`git tag v1.0.0 && git push origin v1.0.0`) → `release.yml` automatically archives the release tarball via Zenodo REST API, reuses the same concept record on new versions, mints a permanent **DOI**, and appends it to the GitHub Release notes.
 4. Add the minted DOI badge to `README.md` Line 1 and link it on **ORCID** (`https://orcid.org/0009-0008-3809-4192`) and **Google Scholar**.
+
+---
+
+## 6. Research Discovery (Beyond the DOI)
+
+A DOI makes the work **citable**, but nobody finds a project through its DOI. Researchers search Google Scholar, arXiv, and Hugging Face, so a research repo needs a presence there too. Work down this list in order; stop where the project has nothing real to show.
+
+| # | Channel | When | What to do |
+|---|---|---|---|
+| 1 | **Software Heritage** | Every research repo (2 minutes) | Submit the repo URL at `archive.softwareheritage.org/save` ("Save code now"). This gives a permanent archive and a SWHID that pins the exact source code; cite it alongside the Zenodo DOI. |
+| 2 | **ORCID auto-update** | Once, on the ORCID account | Turn on DataCite (Zenodo DOIs) and Crossref (journal/JOSS DOIs) auto-update, so every new DOI appears on `orcid.org/0009-0008-3809-4192` without manual entry. |
+| 3 | **Hugging Face** | ML / CV / NLP / geospatial-ML repos | Publish trained models with a real model card and datasets with a dataset card, and a free **Space** (Gradio/Streamlit) as the try-it-in-10-seconds demo. If there is a paper, link the repo, models, and Space from its **Hugging Face Papers** page (Papers with Code now redirects there). |
+| 4 | **arXiv preprint** | Only when there is a real write-up: method, experiments, results | Submit to the matching category (`cs.LG`, `cs.CV`, `eess.IV`, `physics.ao-ph`...). First-time submitters may need an endorsement for the category. Put the GitHub URL in the abstract and add an arXiv badge to README Line 1. |
+| 5 | **JOSS (Journal of Open Source Software)** | Research software with substantial scholarly effort, docs, tests, and an OSI license (GPL-3.0 qualifies) | Free, open peer review on GitHub. Write `paper.md` + `paper.bib` following the current JOSS paper template, and submit at `joss.theoj.org`. On acceptance JOSS asks for an archive DOI of the reviewed version, which `release.yml` already mints on Zenodo. The paper gets a Crossref DOI and shows up in Google Scholar. **Highest-value step for research credibility.** |
+| 6 | **Google Scholar profile** | After the first arXiv/JOSS paper exists | Scholar indexes papers, not repos. Create the profile, add the papers, and link the repo from each paper. If a project site hosts a paper PDF, add Highwire `citation_*` meta tags (`citation_title`, `citation_author`, `citation_publication_date`, `citation_pdf_url`) to that page. |
+| 7 | **Project page structured data** | Research repos with a live site | Add grounded JSON-LD: `SoftwareSourceCode` (`codeRepository`, `programmingLanguage`, `license`, `identifier` = DOI, `author` with ORCID in `sameAs`) and `ScholarlyArticle` for any paper. See `guidelines/seo-guidelines.md`. |
+| 8 | **Research communities** | After the demo or paper is live | `r/MachineLearning` (`[P]` project posts), `r/computervision`, `r/remotesensing`, `r/gis`, the field's mailing lists and workshop demo tracks, and academic X/Bluesky. Lead with the result and the figure, then link the paper, demo, and repo. Never post a bare link. |
+
+**README for research repos:** keep the DOI badge (plus arXiv / JOSS badges once they exist) on Line 1 and the **Citation** section filled from the Zenodo concept DOI, so readers can cite the project in one copy.
 
 ---
 
