@@ -13,6 +13,9 @@
 #      .\setup-search-indexing.ps1 -VerifyTxt "google-site-verification=..."
 #   2. Submit a live site's sitemap & ping IndexNow:
 #      .\setup-search-indexing.ps1 -SiteUrl "https://myapp.tanisheesh.in"
+#
+# The Google Search Console step needs PowerShell 7+ (pwsh); the other steps
+# also run on Windows PowerShell 5.1.
 
 param(
     [string]$SiteUrl,
@@ -88,6 +91,9 @@ function ConvertTo-Base64Url([byte[]]$bytes) {
 }
 
 function Get-GscAccessToken([string]$keyPath) {
+    if ($PSVersionTable.PSVersion.Major -lt 7) {
+        throw "Google Search Console submit needs PowerShell 7+ (RSA.ImportFromPem). Re-run this script with pwsh."
+    }
     if (-not (Test-Path $keyPath)) {
         throw "GSC service account JSON file not found: $keyPath"
     }
@@ -177,8 +183,8 @@ function Send-IndexNowPing([string]$siteOrigin, [string]$sitemapUrlToRead) {
     $urls = @("$siteOrigin/")
     try {
         $smResp = Invoke-WebRequest -Method GET -Uri $sitemapUrlToRead -TimeoutSec 15 -UseBasicParsing
-        $matches = [regex]::Matches($smResp.Content, "<loc>([^<]+)</loc>")
-        $extracted = @($matches | ForEach-Object { $_.Groups[1].Value.Trim() } | Select-Object -Unique)
+        $locMatches = [regex]::Matches($smResp.Content, "<loc>([^<]+)</loc>")
+        $extracted = @($locMatches | ForEach-Object { $_.Groups[1].Value.Trim() } | Select-Object -Unique)
         if ($extracted.Count -gt 0) {
             $urls = $extracted | Select-Object -First 100
         }
