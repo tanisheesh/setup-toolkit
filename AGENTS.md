@@ -53,6 +53,7 @@
           renovate.yml                    ← runs Renovate with custom bot user (BOT_TOKEN)
           dependency-auto-merge.yml       ← merges Renovate PRs once CI is green
           maintenance-report.yml          ← emails a weekly report (Deps + CodeQL + Secrets + CI)
+          repo-traffic.yml                ← daily GitHub views snapshot → README "Live stats" badges
     stack-templates/                      ← conditional templates (copy only what matches the stack)
       vercel.json                         → <repo>/vercel.json (security headers)
       render.yaml                         → <repo>/render.yaml (Render blueprint)
@@ -188,6 +189,7 @@ Copy each file from `repo-template/` to the **same relative path** in the repo, 
      - ALWAYS write `<a href="..."><img ...></a>` on ONE line with ZERO spaces/newlines between `<a>`, `<img>`, and `</a>`.
      - **Line 1:** uniform `shields.io` (`style=flat-square`) status & metadata badges only (`CI`, `CodeQL`, `License`, plus optional `pkg.go.dev`/`PyPI`/`npm` if published).
      - **Line 2 (after `<br>`):** core tech stack actually used in this repo — **NEVER put version numbers on tech badges** (e.g. `Next.js`, `Python`, `FastAPI` — never `Next.js 16` or `Python 3.12`).
+   - Keep the **Live stats** section (views, 14-day unique visitors, commits/month) on public repos and delete it on Private Product repos. Never swap those badges for hand-typed numbers, and don't add a clones badge (CI checkouts and bots inflate it).
    - Keep it crisp and showcase-oriented (~130–160 rendered lines max; **no Quick Start / install walkthrough in `README.md`** — keep setup in `docs/SETUP.md` and end-user usage in `docs/USAGE.md`).
    - If the project has a UI / product demo and the `/brag` skill is installed, optionally generate a launch video with it (`brag-output/brag.mp4`) and embed it under **Demo** (recommended: drag-and-drop into GitHub to get a `user-attachments` inline video URL without bloating Git; or store a compact `< 5MB` `docs/assets/demo.mp4`). Otherwise drop the **Demo** section cleanly.
    - In the Docs table, keep only rows for files that exist.
@@ -215,6 +217,7 @@ Copy each file from `repo-template/` to the **same relative path** in the repo, 
 | `.github/workflows/codeql.yml`, `dependency-review.yml`, `secret-scan.yml`, `labeler.yml`, `release.yml`, `seo-ping.yml`, `ai-review.yml` | auto-run on public repos; `release.yml` automatically builds & pushes `ghcr.io/<owner>/<repo>` when a root `Dockerfile` exists and mints Zenodo DOIs when `.zenodo.json` + `ZENODO_TOKEN` exist; `seo-ping.yml` automatically pings IndexNow + Bing when `INDEXNOW_KEY` is set. On private repos `setup-github-repo.ps1` sets `ENABLE_CODEQL` / `ENABLE_DEPENDENCY_REVIEW` if GHAS is enabled |
 | `.github/renovate.json`, `.github/workflows/renovate.yml` | nothing (auto-detects Node/Python/Docker/Actions; runs via `BOT_TOKEN` custom bot user). Remove any legacy `.github/dependabot.yml` or `.github/workflows/dependabot-auto-merge.yml` if present |
 | `.github/workflows/dependency-auto-merge.yml` | nothing (`AUTO_MERGE_MAJOR: "true"` merges every update that passes CI) |
+| `.github/workflows/repo-traffic.yml` | nothing. Uses `BOT_TOKEN` (the Traffic API needs push access), skips on private repos, and stores data on the orphan `repo-traffic` branch that feeds the README Live stats badges |
 | `.github/workflows/maintenance-report.yml` | nothing. Email + alert secrets are set by `setup-github-repo.ps1` |
 | `.github/FUNDING.yml` | copy by default (`github: [tanisheesh]` + `buy_me_a_coffee: tanisheesh`) on Portfolio, OSS/CLI, and Research repos; **omit** on Client Websites and Private Products |
 
@@ -341,9 +344,9 @@ Check, then report to the user as a checklist:
 - [ ] README badges have zero inner whitespace inside `<a><img></a>` (no stray blue underlines), Line 1 has uniform `shields.io` status/license/Sponsor/Buy Me a Coffee badges, and Line 2 has tech stack names with **no version numbers**
 - [ ] Hosted web apps expose `GET /api/health` (`200 ok`), real HTTP `404` (`not-found.tsx`), `error.tsx`, `/privacy`, `/terms`, `robots.txt` (AI crawlers allowed), `sitemap.xml`, `/llms.txt`, `/indexnow-key.txt`, dynamic portfolio footer (`© <year> | Tanish Poddar — crafted with ❤` + `♥ Sponsor` + `Buy Me a Coffee` + live `All Systems Functional`, exempt on Client Websites), and interactive `/api-docs` (or FastAPI `/docs`) when API routes exist
 - [ ] Every generated Markdown doc ends with the author footer (name, website, LinkedIn, GitHub, email)
-- [ ] `.coderabbit.yaml`, `.editorconfig`, `.github/CODEOWNERS`, `.github/FUNDING.yml` (non-client/non-private), `labeler.yml`, PR/issue templates, `renovate.json`, and workflows (`ci`, `codeql`, `dependency-review`, `secret-scan`, `labeler`, `release`, `seo-ping`, `renovate`, `dependency-auto-merge`, `maintenance-report`) are configured
+- [ ] `.coderabbit.yaml`, `.editorconfig`, `.github/CODEOWNERS`, `.github/FUNDING.yml` (non-client/non-private), `labeler.yml`, PR/issue templates, `renovate.json`, and workflows (`ci`, `codeql`, `dependency-review`, `secret-scan`, `labeler`, `release`, `seo-ping`, `renovate`, `dependency-auto-merge`, `maintenance-report`, `repo-traffic`) are configured
 - [ ] CI + test + security checks pass locally (or failures reported honestly to the user)
-- [ ] After push: CI, CodeQL, and Secret Scan are green on GitHub, and a manual run of "Maintenance report" succeeds
+- [ ] After push: CI, CodeQL, and Secret Scan are green on GitHub, a manual run of "Maintenance report" succeeds, and a manual run of "Repo traffic" (`gh workflow run repo-traffic.yml`) creates the `repo-traffic` branch so the README Live stats badges render
 - [ ] All README links resolve (docs files, live URL)
 - [ ] `.env.example` present, `.gitignore` covers env files, no secrets in `git diff --cached`
 - [ ] Commits follow `guidelines/commit-style.md`, not pushed yet

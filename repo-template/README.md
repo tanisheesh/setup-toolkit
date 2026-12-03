@@ -21,7 +21,8 @@
      - Line 2 (after <br>): core tech stack badges actually used in this repo.
        NEVER include version numbers on tech badges (e.g. "Next.js", not "Next.js 16").
   4. Delete any section or link that doesn't apply (e.g. API Docs if no backend API,
-     Demo if no video yet, By the Numbers if no verified numbers, Traction if zero users).
+     Demo if no video yet, By the Numbers if no verified numbers, Traction if zero users,
+     Live stats on Private Product repos).
      NEVER include a Quick Start / local install guide here — keep that
      in docs/SETUP.md and end-user API/CLI guides in docs/USAGE.md.
   5. Keep the file crisp (~130-160 rendered lines max).
@@ -127,6 +128,24 @@ it like a product pitch, not a feature list.}}
 | {{e.g. Rate limit}} | {{e.g. 30 req/min per user}} | {{e.g. `src/lib/ratelimit.ts`}} |
 | {{e.g. Automated test suite}} | {{e.g. 42 unit + 8 Playwright E2E + a11y checks}} | {{e.g. `tests/`}} |
 | {{e.g. Payload / token cap}} | {{e.g. 4,000 input / 1,500 output tokens max}} | {{e.g. `src/lib/ai.ts`}} |
+
+---
+
+## Live stats
+
+<!-- Auto-updating, never hand-typed. Views + 14-day unique visitors come from GitHub
+     Traffic via .github/workflows/repo-traffic.yml (daily, stored on the `repo-traffic`
+     branch); commits/month comes from shields.io. The traffic badges render after the
+     first workflow run (`gh workflow run repo-traffic.yml`). Clones are deliberately not
+     shown: CI checkouts, deploys, and bots inflate them. Delete on Private Product repos. -->
+
+<p align="center">
+  <a href="https://github.com/tanisheesh/{{REPO_NAME}}/blob/repo-traffic/history.json"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftanisheesh%2F{{REPO_NAME}}%2Frepo-traffic%2Fbadges%2Fviews.json&style=flat-square" alt="Views"></a>
+  <a href="https://github.com/tanisheesh/{{REPO_NAME}}/blob/repo-traffic/history.json"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftanisheesh%2F{{REPO_NAME}}%2Frepo-traffic%2Fbadges%2Fvisitors.json&style=flat-square" alt="Unique visitors (14 days)"></a>
+  <a href="https://github.com/tanisheesh/{{REPO_NAME}}/graphs/commit-activity"><img src="https://img.shields.io/github/commit-activity/m/tanisheesh/{{REPO_NAME}}?style=flat-square&label=commits&color=2563EB" alt="Commits per month"></a>
+</p>
+
+<p align="center"><sub>Views counted from GitHub Traffic since tracking started, refreshed daily. Visitors = unique visitors in the last 14 days.</sub></p>
 
 ---
 

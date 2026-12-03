@@ -118,6 +118,7 @@ Every repo configured with [`repo-template/`](repo-template) gets:
 
 | When (IST) | What happens |
 |---|---|
+| Daily 08:30 | `repo-traffic.yml` snapshots GitHub views to the `repo-traffic` branch, keeping the README **Live stats** badges (views, 14-day visitors, commits/month) real |
 | Monday 06:00 | `renovate.yml` runs as `Yantra [bot]`, opening grouped minor/patch PRs (3-day release cooldown) and individual `major` + OSV security PRs |
 | Monday 10:00 | `maintenance-report.yml` emails merged/open PRs, Dependabot alerts, CodeQL alerts, Secret Scanning alerts, and default-branch CI health |
 | Monday 10:45 | Weekly scheduled CodeQL scan runs on the default branch |

@@ -160,7 +160,7 @@ curl -s -o /dev/null -w "%{http_code}\n" {{LIVE_URL}}/api/{{protected_route}}
 
 - **Logs & Errors:** {{Vercel Logs / Render Logs / Sentry}}
 - **Uptime:** {{e.g. Health check on `/api/health`}}
-- **Automated Hygiene:** Renovate (`Yantra [bot]`), CodeQL, Gitleaks, weekly Maintenance Report, and search indexing (`seo-ping.yml`) run via `.github/workflows/`.
+- **Automated Hygiene:** Renovate (`Yantra [bot]`), CodeQL, Gitleaks, weekly Maintenance Report, search indexing (`seo-ping.yml`), and a daily traffic snapshot for the README Live stats badges (`repo-traffic.yml`) run via `.github/workflows/`.
 
 ---
 
