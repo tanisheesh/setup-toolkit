@@ -64,7 +64,7 @@ Security is built into every PR — not bolted on before launch. Every repo must
 ## 6. Automated Security Gates (Every Repo)
 
 - **CodeQL (`codeql.yml`):** Semantic SAST on PRs, `main`, and weekly schedule (`security-extended,security-and-quality`).
-- **Dependency Review (`dependency-review.yml`):** Blocks PRs introducing high/critical CVEs or GPL-incompatible licenses.
+- **Dependency Review (`dependency-review.yml`):** Blocks PRs introducing high/critical CVEs or GPL-3.0-incompatible licenses (SSPL, BUSL, Elastic, CDDL, EPL-1.0, MS-PL, non-commercial CC, GPL-2.0-only).
 - **Gitleaks (`secret-scan.yml`) + GitHub Push Protection:** Catches leaked credentials in PRs and blocks secret pushes.
 - **Automated Patching + Weekly Maintenance Report:** Renovate dependency/OSV patching + security alert digest.
 

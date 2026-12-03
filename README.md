@@ -112,7 +112,7 @@ Open your coding agent inside `my-app/` and say:
 Every repo configured with [`repo-template/`](repo-template) gets:
 
 - **Universal CI (`ci.yml`):** `CI_DIRS: "auto"` discovers single apps and monorepos (`backend/`, `frontend/`, `sdk/`, `collector/`, `proxy-go/`, `mobile/`, `electron/`, etc.) across **Node / pnpm / Bun**, **Python (`uv` / `ruff` / `mypy` / `pytest`)**, **Go (`go vet` / `go test -race` / `go build`)**, **Flutter/Dart (`flutter analyze` / `flutter test`)**, **Playwright E2E**, and **static HTML**.
-- **Security Scanning:** `codeql.yml` (JS/TS, Python, Go), `secret-scan.yml` (Gitleaks), `dependency-review.yml` (high/critical CVEs + GPL-compatible license gate), plus GitHub Secret Scanning + Push Protection.
+- **Security Scanning:** `codeql.yml` (JS/TS, Python, Go), `secret-scan.yml` (Gitleaks), `dependency-review.yml` (high/critical CVEs + GPL-3.0-incompatible license denylist), plus GitHub Secret Scanning + Push Protection.
 - **Releases, Search Indexing & AI Review:** `release.yml` creates GitHub Release notes, auto-publishes `ghcr.io/<owner>/<repo>` when a `Dockerfile` exists, and auto-mints a **Zenodo DOI** when `.zenodo.json` exists; `seo-ping.yml` pings IndexNow + Bing on push; `.coderabbit.yaml` enforces `AGENTS.md` + anti-slop rules on PRs; `/brag` powers launch demos.
 - **Custom-Branded Dependency Maintenance (`Yantra [bot]`):** Uses [`@tanisheesh-bot`](https://github.com/tanisheesh-bot) (`BOT_TOKEN`) + `.github/renovate.json` so PRs, commits, and the Contributors list carry a cohesive `Yantra [bot]` identity instead of `dependabot[bot]`:
 
