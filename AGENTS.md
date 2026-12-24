@@ -218,7 +218,7 @@ Copy each file from `repo-template/` to the **same relative path** in the repo, 
 | `.github/workflows/codeql.yml`, `dependency-review.yml`, `secret-scan.yml`, `labeler.yml`, `release.yml`, `seo-ping.yml`, `ai-review.yml` | auto-run on public repos; `release.yml` automatically builds & pushes `ghcr.io/<owner>/<repo>` when a root `Dockerfile` exists and mints Zenodo DOIs when `.zenodo.json` + `ZENODO_TOKEN` exist; `seo-ping.yml` automatically pings IndexNow + Bing when `INDEXNOW_KEY` is set. On private repos `setup-github-repo.ps1` sets `ENABLE_CODEQL` / `ENABLE_DEPENDENCY_REVIEW` if GHAS is enabled |
 | `.github/renovate.json`, `.github/workflows/renovate.yml` | nothing (auto-detects Node/Python/Docker/Actions; runs via `BOT_TOKEN` custom bot user). Remove any legacy `.github/dependabot.yml` or `.github/workflows/dependabot-auto-merge.yml` if present |
 | `.github/workflows/dependency-auto-merge.yml` | nothing (`AUTO_MERGE_MAJOR: "true"` merges every update that passes CI) |
-| `.github/workflows/repo-traffic.yml` | nothing. Uses `BOT_TOKEN` (the Traffic API needs push access), skips on private repos, and stores data on the orphan `repo-traffic` branch that feeds the README Live stats badges |
+| `.github/workflows/repo-traffic.yml` | nothing. Uses `BOT_TOKEN` (the Traffic API needs push access), skips on private repos, and stores data on the orphan `repo-traffic` branch that feeds the README Live stats badges. It also writes `vercel.json` (`deploymentEnabled: false`) on that branch so Vercel never builds it (no "deploy failed" emails). The bot needs **write** access to the repo, which `setup-github-repo.ps1` grants |
 | `.github/workflows/maintenance-report.yml` | nothing. Email + alert secrets are set by `setup-github-repo.ps1` |
 | `.github/FUNDING.yml` | copy by default (`github: [tanisheesh]` + `buy_me_a_coffee: tanisheesh`) on Portfolio, OSS/CLI, and Research repos; **omit** on Client Websites and Private Products |
 
@@ -347,7 +347,7 @@ Check, then report to the user as a checklist:
 - [ ] Every generated Markdown doc ends with the author footer (name, website, LinkedIn, GitHub, email)
 - [ ] `.coderabbit.yaml`, `.editorconfig`, `.github/CODEOWNERS`, `.github/FUNDING.yml` (non-client/non-private), `labeler.yml`, PR/issue templates, `renovate.json`, and workflows (`ci`, `codeql`, `dependency-review`, `secret-scan`, `labeler`, `release`, `seo-ping`, `renovate`, `dependency-auto-merge`, `maintenance-report`, `repo-traffic`) are configured
 - [ ] CI + test + security checks pass locally (or failures reported honestly to the user)
-- [ ] After push: CI, CodeQL, and Secret Scan are green on GitHub, a manual run of "Maintenance report" succeeds, and a manual run of "Repo traffic" (`gh workflow run repo-traffic.yml`) creates the `repo-traffic` branch so the README Live stats badges render
+- [ ] After push: CI, CodeQL, and Secret Scan are green on GitHub, a manual run of "Maintenance report" succeeds, and a manual run of "Repo traffic" (`gh workflow run repo-traffic.yml`) creates the `repo-traffic` branch (with `vercel.json` on it and no Vercel deployment for its commits) so the README Live stats badges render
 - [ ] All README links resolve (docs files, live URL)
 - [ ] `.env.example` present, `.gitignore` covers env files, no secrets in `git diff --cached`
 - [ ] Commits follow `guidelines/commit-style.md`, not pushed yet
