@@ -158,7 +158,9 @@ $basePayload = @{
 if ($resolvedFramework) { $basePayload.framework = $resolvedFramework }
 if ($RootDirectory)     { $basePayload.rootDirectory = $RootDirectory }
 if ($IgnoreDocsOnlyBuilds) {
-    $basePayload.commandForIgnoringBuildStep = '[ -n "$VERCEL_GIT_PREVIOUS_SHA" ] && git diff --quiet "$VERCEL_GIT_PREVIOUS_SHA" HEAD -- . '':!docs'' '':!*.md'' '':!.github'''
+    # Vercel clones only the last commits. If the previous one is missing, git fails with 128,
+    # which Vercel treats as an error, so every failure has to become 1 (= build).
+    $basePayload.commandForIgnoringBuildStep = '[ -n "$VERCEL_GIT_PREVIOUS_SHA" ] && git diff --quiet "$VERCEL_GIT_PREVIOUS_SHA" HEAD -- . '':!docs'' '':!*.md'' '':!.github'' || exit 1'
 }
 
 $fullPayload = $basePayload.Clone()
