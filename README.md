@@ -5,13 +5,7 @@
 </div>
 
 <p align="center">
-  <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24"
-       fill="none" stroke="#F59E0B" stroke-width="1.5"
-       stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 2L2 7l10 5 10-5-10-5Z"/>
-    <path d="M2 17l10 5 10-5"/>
-    <path d="M2 12l10 5 10-5"/>
-  </svg>
+  <img src="assets/logo.svg" width="60" height="60" alt="setup-toolkit logo">
 </p>
 
 <h1 align="center">setup-toolkit</h1>

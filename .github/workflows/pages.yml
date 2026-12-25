@@ -46,6 +46,9 @@ jobs:
           (src / "starters").mkdir(parents=True)
           (src / "assets").mkdir(parents=True)
 
+          # Logo used by README.md (same relative path on the site)
+          shutil.copy(root / "assets" / "logo.svg", src / "assets" / "logo.svg")
+
           # Dynamic copyright year script
           (src / "assets" / "year.js").write_text(
               'document.addEventListener("DOMContentLoaded",function(){var e=document.getElementById("tk-year");if(e)e.textContent=String(new Date().getFullYear());});\n',

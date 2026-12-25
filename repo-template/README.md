@@ -12,7 +12,9 @@
 
   1. Replace every {{PLACEHOLDER}} with real values grounded in the code.
   2. For LOGO: use an SVG icon from lucide.dev or heroicons.com,
-     pick a color that matches your project vibe, paste inline.
+     pick a color that matches your project vibe, and save it as
+     docs/assets/logo.svg. NEVER paste an <svg> into this file:
+     GitHub strips inline SVG, so the logo would not show.
   3. For BADGES:
      - ALWAYS keep <a href="..."><img ...></a> on ONE line with ZERO inner
        spaces/newlines so GitHub does not render stray blue underlines.
@@ -29,12 +31,7 @@
 -->
 
 <p align="center">
-  <!-- REPLACE: paste your SVG logo here, keep width/height at 64 -->
-  <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24"
-       fill="none" stroke="{{BRAND_COLOR}}" stroke-width="1.5"
-       stroke-linecap="round" stroke-linejoin="round">
-    <!-- paste icon path(s) from lucide.dev here -->
-  </svg>
+  <img src="docs/assets/logo.svg" width="64" height="64" alt="{{PROJECT_NAME}} logo">
 </p>
 
 <h1 align="center">{{PROJECT_NAME}}</h1>

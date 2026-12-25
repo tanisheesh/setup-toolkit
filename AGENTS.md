@@ -34,6 +34,7 @@
       docs/
         PRD.md  ARCHITECTURE.md  DECISIONS.md  SETUP.md  DEPLOY.md
         USAGE.md                          ← only if repo exposes a CLI, SDK/package, or public API
+        assets/logo.svg                   ← README logo (GitHub strips inline <svg>, so it has to be a file)
       .github/
         CODEOWNERS
         labeler.yml
@@ -183,7 +184,7 @@ Copy each file from `repo-template/` to the **same relative path** in the repo, 
 6. **`AGENTS.md` (runtime):**
    - Keep `AGENTS.md` tailored to this repo's real stack (e.g. remove Python lines if pure TS, or TS/UI lines if pure Python CLI), and fill the exact `Verification Commands` (`lint`, `typecheck`, `build`, `test`) from `package.json` / `pyproject.toml`. (Do not create a separate `CLAUDE.md` in target repos — `AGENTS.md` is the single runtime contract.)
 7. **README:**
-   - Pick the logo from lucide.dev and inline its SVG paths.
+   - Pick the logo from lucide.dev, paste its paths into `docs/assets/logo.svg`, and keep the `<img>` in the README. Never inline an `<svg>` in Markdown: GitHub strips it and the logo disappears.
    - Keep the centered quick-link bar (`Live Demo · API Docs · Architecture · Setup · Decisions`) under the tagline (dropping links that don't apply).
    - **Badges (strict 2-row format, zero blue-line bug):**
      - ALWAYS write `<a href="..."><img ...></a>` on ONE line with ZERO spaces/newlines between `<a>`, `<img>`, and `</a>`.
