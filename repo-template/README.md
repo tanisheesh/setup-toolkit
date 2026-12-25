@@ -205,7 +205,7 @@ it like a product pitch, not a feature list.}}
 If you use {{PROJECT_NAME}} in your research, please cite it:
 
 ```bibtex
-@software{poddar_{{REPO_NAME}},
+@software{tanisheesh_{{REPO_NAME}},
   author    = "Poddar, Tanish",
   title     = "{{PROJECT_NAME}}",
   year      = "{{YYYY}}",
