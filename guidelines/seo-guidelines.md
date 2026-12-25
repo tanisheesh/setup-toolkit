@@ -65,7 +65,7 @@ curl -s "$D/llms.txt" | head -n 20
 
 **Automated indexing & one-time Search Console setup:**
 1. Verify root domain **`sc-domain:tanisheesh.in`** once in Google Search Console (using `scripts/setup-search-indexing.ps1 -VerifyTxt "google-site-verification=..."` to append the DNS TXT record safely in GoDaddy — covers every `*.tanisheesh.in` subdomain automatically) and import into **Bing Webmaster Tools**.
-2. On every hosted site, include `stack-templates/indexnow-route.ts` (`/indexnow-key.txt`) + `.github/workflows/seo-ping.yml` so pushes to `main` automatically ping **IndexNow** (Bing + ChatGPT Search) and **Bing Webmaster API**.
+2. On every hosted site, include `stack-templates/indexnow-route.ts` (`/indexnow-key.txt`) + `.github/workflows/seo-ping.yml` so pushes to `main` automatically ping **IndexNow** (Bing + ChatGPT Search) and **Bing Webmaster API** (on Vercel, after the deployment has finished).
 3. Run `scripts/setup-search-indexing.ps1 -SiteUrl "https://<sub>.tanisheesh.in"` right after deploying a new site to submit its `sitemap.xml` via IndexNow, Bing API, and Google Search Console API.
 4. Validate structured data with Google Rich Results Test and run Lighthouse mobile check.
 
