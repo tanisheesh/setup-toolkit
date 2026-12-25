@@ -49,7 +49,6 @@
           labeler.yml                     ← auto-labels PRs by path
           release.yml                     ← tag-based Release notes + GHCR Docker push + automatic Zenodo DOI minting
           seo-ping.yml                    ← automatic IndexNow + Bing Webmaster indexing ping on deploy
-          ai-review.yml                   ← optional BYOK AI PR reviewer (disabled unless ENABLE_AI_REVIEW=true)
           renovate.yml                    ← runs Renovate with custom bot user (BOT_TOKEN)
           dependency-auto-merge.yml       ← merges Renovate PRs once CI is green
           maintenance-report.yml          ← emails a weekly report (Deps + CodeQL + Secrets + CI)
@@ -215,7 +214,7 @@ Copy each file from `repo-template/` to the **same relative path** in the repo, 
 | `.coderabbit.yaml`, `.github/CODEOWNERS`, `PULL_REQUEST_TEMPLATE.md`, `ISSUE_TEMPLATE/*` | nothing (remove irrelevant `path_instructions` only if needed) |
 | `.github/labeler.yml` | adjust folder globs if repo uses non-standard dirs (e.g. `apps/web/**`, `apps/api/**`) |
 | `.github/workflows/ci.yml` | `CI_DIRS: "auto"` auto-discovers Node/Bun/pnpm, Python, Go, Flutter, and monorepo subdirs (`backend`, `frontend`, `sdk`, `proxy-go`, etc.). Override `CI_DIRS` only if needed, and add dummy build-time `env:` values if the build requires them |
-| `.github/workflows/codeql.yml`, `dependency-review.yml`, `secret-scan.yml`, `labeler.yml`, `release.yml`, `seo-ping.yml`, `ai-review.yml` | auto-run on public repos; `release.yml` automatically builds & pushes `ghcr.io/<owner>/<repo>` when a root `Dockerfile` exists and mints Zenodo DOIs when `.zenodo.json` + `ZENODO_TOKEN` exist; `seo-ping.yml` automatically pings IndexNow + Bing when `INDEXNOW_KEY` is set. On private repos `setup-github-repo.ps1` sets `ENABLE_CODEQL` / `ENABLE_DEPENDENCY_REVIEW` if GHAS is enabled |
+| `.github/workflows/codeql.yml`, `dependency-review.yml`, `secret-scan.yml`, `labeler.yml`, `release.yml`, `seo-ping.yml` | auto-run on public repos; `release.yml` automatically builds & pushes `ghcr.io/<owner>/<repo>` when a root `Dockerfile` exists and mints Zenodo DOIs when `.zenodo.json` + `ZENODO_TOKEN` exist; `seo-ping.yml` automatically pings IndexNow + Bing when `INDEXNOW_KEY` is set. On private repos `setup-github-repo.ps1` sets `ENABLE_CODEQL` / `ENABLE_DEPENDENCY_REVIEW` if GHAS is enabled |
 | `.github/renovate.json`, `.github/workflows/renovate.yml` | nothing (auto-detects Node/Python/Docker/Actions; runs via `BOT_TOKEN` custom bot user). Remove any legacy `.github/dependabot.yml` or `.github/workflows/dependabot-auto-merge.yml` if present |
 | `.github/workflows/dependency-auto-merge.yml` | nothing (`AUTO_MERGE_MAJOR: "true"` merges every update that passes CI) |
 | `.github/workflows/repo-traffic.yml` | nothing. Uses `BOT_TOKEN` (the Traffic API needs push access), skips on private repos, and stores data on the orphan `repo-traffic` branch that feeds the README Live stats badges. It also writes `vercel.json` (`deploymentEnabled: false`) on that branch so Vercel never builds it (no "deploy failed" emails). The bot needs **write** access to the repo, which `setup-github-repo.ps1` grants |
@@ -296,7 +295,7 @@ The script configures:
 - Dependabot alerts, private vulnerability reporting, Secret Scanning + Push Protection + non-provider patterns + validity checks (and disables `dependabot[bot]` PRs when `BOT_TOKEN` is set so Renovate's custom bot handles updates cleanly)
 - Least-privilege Actions workflow token (`default_workflow_permissions = "read"`, PR approvals disabled)
 - `"Protect main"` branch ruleset (`ci` + CodeQL high/critical required on public repos, linear history, no force-push/deletion) + `"Protect release tags"` ruleset (`v*` tags protected from deletion/overwrite)
-- Standard labels + `MAIL_USERNAME`, `MAIL_PASSWORD`, `ALERTS_TOKEN`, `BOT_TOKEN`, `BOT_USERNAME`, `ZENODO_TOKEN`, `BING_WEBMASTER_API_KEY`, `INDEXNOW_KEY` (plus optional `REPORT_EMAIL` / AI keys if filled in `.env`) and auto-invites/accepts the bot collaborator
+- Standard labels + `MAIL_USERNAME`, `MAIL_PASSWORD`, `ALERTS_TOKEN`, `BOT_TOKEN`, `BOT_USERNAME`, `ZENODO_TOKEN`, `BING_WEBMASTER_API_KEY`, `INDEXNOW_KEY` (plus optional `REPORT_EMAIL` if filled in `.env`) and auto-invites/accepts the bot collaborator
 
 **GitHub UI-Only Polish (no public GitHub API — set via About ⚙️ / Settings or browser handoff):**
 - **Include in the home page (About ⚙️):**

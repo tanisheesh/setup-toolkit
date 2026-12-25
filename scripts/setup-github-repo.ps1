@@ -12,7 +12,7 @@
 #   • Least-privilege Actions workflow token (default read, cannot approve PRs)
 #   • Branch ruleset on default branch (ci required, CodeQL gate on public repos, no force-push/deletion) + release tag protection (`v*`)
 #   • Standard repository labels (security, docs, tests, frontend, backend, etc.)
-#   • Actions secrets & vars (MAIL_USERNAME, MAIL_PASSWORD, ALERTS_TOKEN, BOT_TOKEN, ZENODO_TOKEN, BING_WEBMASTER_API_KEY, INDEXNOW_KEY, optional AI keys)
+#   • Actions secrets & vars (MAIL_USERNAME, MAIL_PASSWORD, ALERTS_TOKEN, BOT_TOKEN, ZENODO_TOKEN, BING_WEBMASTER_API_KEY, INDEXNOW_KEY)
 #
 # Usage:
 #   .\setup-github-repo.ps1 -Repo "<repo-name>" `
@@ -471,17 +471,11 @@ function Set-RepoSecrets($repoName) {
         "MAIL_PASSWORD",
         "ALERTS_TOKEN",
         "ZENODO_TOKEN",
-        "BING_WEBMASTER_API_KEY",
-        "GEMINI_API_KEY",
-        "ANTHROPIC_API_KEY",
-        "OPENAI_API_KEY"
+        "BING_WEBMASTER_API_KEY"
     )
     $optionalSecrets = @(
         "ZENODO_TOKEN",
-        "BING_WEBMASTER_API_KEY",
-        "GEMINI_API_KEY",
-        "ANTHROPIC_API_KEY",
-        "OPENAI_API_KEY"
+        "BING_WEBMASTER_API_KEY"
     )
 
     foreach ($name in $secretNames) {
