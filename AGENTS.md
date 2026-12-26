@@ -35,7 +35,6 @@
         PRD.md  ARCHITECTURE.md  DECISIONS.md  SETUP.md  DEPLOY.md
         USAGE.md                          ← only if repo exposes a CLI, SDK/package, or public API
         paper/draft.md                    ← paper skeleton (research repos with a real write-up only)
-        launch/post.md                    ← one post file for all sites (only when the project is posted)
         assets/logo.svg                   ← README logo (GitHub strips inline <svg>, so it has to be a file)
       .github/
         CODEOWNERS
@@ -55,6 +54,7 @@
           renovate.yml                    ← runs Renovate with custom bot user (BOT_TOKEN)
           dependency-auto-merge.yml       ← merges Renovate PRs once CI is green
           maintenance-report.yml          ← emails a weekly report (Deps + CodeQL + Secrets + CI)
+    social-template/post.md               ← one post file for all sites. Copy it to Downloads\Social Media Posts\<repo>\, never into the repo
     stack-templates/                      ← conditional templates (copy only what matches the stack)
       vercel.json                         → <repo>/vercel.json (security headers)
       render.yaml                         → <repo>/render.yaml (Render blueprint)
@@ -90,7 +90,7 @@
       setup-subdomain.ps1                 ← adds <sub>.tanisheesh.in on Vercel/Render/Railway/GitHub Pages/Custom + GoDaddy CNAME
       setup-search-indexing.ps1           ← GoDaddy DNS TXT verify + IndexNow, Bing & Google Search Console sitemap submit
       publish-paper.py                    ← docs/paper/draft.md → PDF → Zenodo preprint with its own DOI (needs only uv)
-      publish-post.py                     ← docs/launch/post.md → DEV, Bluesky, Mastodon, LinkedIn, Threads, Reddit (needs only uv)
+      publish-post.py                     ← one post file → DEV, Bluesky, Mastodon, LinkedIn, Threads, Reddit (needs only uv)
     .env                                  ← real API tokens. SECRET, gitignored (see Safety rules)
     .env.example                          ← key names only
   <repo>/                                 ← the repo you are setting up
@@ -356,16 +356,16 @@ uv run "<TOOLKIT>\scripts\publish-paper.py" publish --confirm "<DOI>"
 
 ### Post → DEV, Bluesky, Mastodon, LinkedIn, Threads, Reddit (only when the user asks to post)
 
-The sites, the writing rules and the order are in `guidelines/launch-distribution.md` §7. Run the script inside `<repo>`:
+The sites, the writing rules and the order are in `guidelines/launch-distribution.md` §7. **Nothing of this goes into the repo or its history.** Everything lives in `Downloads\Social Media Posts\<repo folder>\`: `post.md` (from `<TOOLKIT>/social-template/post.md`), the picture, one text file per site, and `post.json` with the links. Run the script inside `<repo>`, it finds the folder by the repo's folder name:
 
 ```powershell
-uv run "<TOOLKIT>\scripts\publish-post.py" preview      # shows every text, no network
+uv run "<TOOLKIT>\scripts\publish-post.py" preview      # shows and saves every text, no network
 
 # Load credentials as in Step 5, in the same command
 uv run "<TOOLKIT>\scripts\publish-post.py" post --confirm "<CODE>"
 ```
 
-**`post` is public at once.** Show the user the whole output of `preview` and run `post` only after they have read it and said yes. X is posted by the user: add its link to `docs/launch/post.json` as `"x"`. Commit that file (links of the sent posts, no secret), so that nothing is posted twice and the final pass (Step 7) finds every link.
+**`post` is public at once.** Show the user the whole output of `preview` and run `post` only after they have read it and said yes. X is posted by the user: add its link to `post.json` as `"x"`. Keep that file: it stops double posts, and the final pass (Step 7) takes the links from it.
 
 ## Step 7 — Final pass (when everything else is finished)
 
@@ -374,7 +374,7 @@ The last round before a project counts as done. Run it after the site, the relea
 | # | Do | Details |
 |---|---|---|
 | 1 | **Demo video** | Make it with `/brag` if the skill is installed. **Rename it before uploading it anywhere:** `brag-output/brag.mp4` → `<repo>-demo.mp4`, poster `brag.jpg` → `<repo>-demo.jpg`. The user watches it before it goes public |
-| 2 | **Website** | Copy/fill `stack-templates/project-posts.tsx`: the video (file and poster in `public/`, under 5 MB) and a link to **every** post from `docs/launch/post.json` |
+| 2 | **Website** | Copy/fill `stack-templates/project-posts.tsx`: the video (file and poster in `public/`, under 5 MB) and a link to **every** post from `post.json` in the posts folder |
 | 3 | **README** | The video under **Demo**, a badge for every post under **Posts about this project**, the DOI, and the badge order of Step 3 |
 | 4 | **Docs** | Compare `README.md`, `AGENTS.md`, `CHANGELOG.md`, `CITATION.cff`, and everything in `docs/` with the code as it is now. Fix old numbers, commands, routes, and links |
 | 5 | **SEO of the whole site** | Every page against `guidelines/seo-guidelines.md`: titles, descriptions, canonicals, `sitemap.xml`, `/llms.txt`, JSON-LD (Google Rich Results Test), and Lighthouse mobile |

@@ -107,7 +107,7 @@ it like a product pitch, not a feature list.}}
 
 ## Posts about this project
 
-<!-- Filled in the final pass (AGENTS.md, Step 7). The links are in docs/launch/post.json.
+<!-- Filled in the final pass (AGENTS.md, Step 7). The links are in post.json in the posts folder.
      Keep only the sites with a real post, delete the section if there is none. -->
 
 Find the blog post and the other posts about {{PROJECT_NAME}} here:

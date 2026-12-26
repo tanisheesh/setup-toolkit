@@ -9,9 +9,11 @@
 # ///
 """Post a finished project to DEV, Bluesky, Mastodon, LinkedIn, Threads and Reddit.
 
-Run it inside the target repo. Only uv is needed:
+Run it inside the target repo. Only uv is needed. The files stay out of the repo, in
+`Downloads/Social Media Posts/<repo folder>/`: post.md, the picture, one text file per site and
+post.json with the links of the sent posts. Set POSTS_DIR to use another place.
 
-  uv run <TOOLKIT>/scripts/publish-post.py preview               # shows every text, no network
+  uv run <TOOLKIT>/scripts/publish-post.py preview               # shows and saves every text, no network
   uv run <TOOLKIT>/scripts/publish-post.py post --confirm <CODE>  # public at once
 
 `preview` prints the code. It changes with every edit, so only the text that was read can go out.
@@ -51,6 +53,7 @@ KEYS = {
 }
 # Their rules ask for a note when AI helped. The other sites have no such rule for text.
 NEEDS_AI_NOTE = {"devto", "mastodon"}
+POSTS = Path(os.environ.get("POSTS_DIR") or Path.home() / "Downloads" / "Social Media Posts")
 LINK = re.compile(r"https?://[^\s<>]*[^\s<>.,;:!?)]")
 IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 
@@ -95,7 +98,7 @@ def fail(message: str) -> None:
 
 def read_post(path: Path) -> Post:
     if not path.exists():
-        fail(f"{path} does not exist. Start from repo-template/docs/launch/post.md")
+        fail(f"{path} does not exist. Start from social-template/post.md in the toolkit")
     text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     if "{{" in text or "TODO" in text:
         fail("the post still has a placeholder or a TODO")
@@ -109,7 +112,7 @@ def read_post(path: Path) -> Post:
         meta[key.strip()] = value.strip()
     parts = re.split(r"(?m)^## (Short|Long|Article)\s*$", text[head.end() :])
     sections = {name: body.strip() for name, body in zip(parts[1::2], parts[2::2], strict=True)}
-    image = Path(meta["image"]) if meta.get("image") else None
+    image = path.parent / meta["image"] if meta.get("image") else None  # an absolute path stays as it is
     post = Post(
         title=meta.get("title", ""),
         tags=[tag.strip() for tag in meta.get("tags", "").split(",") if tag.strip()],
@@ -323,7 +326,8 @@ SEND: dict[str, Callable[[Post], str]] = {
 }
 
 
-def preview(post: Post) -> None:
+def preview(post: Post, folder: Path) -> None:
+    """Print every text and save it next to the post file. Only post.md is ever sent."""
     picture = f"\n[picture: {post.image}]" if post.image else ""
     show = {
         "DEV": f"{post.title}\n[tags: {', '.join(post.tags) or 'none'}]\n\n{post.article_with_note}",
@@ -337,6 +341,9 @@ def preview(post: Post) -> None:
     show["X (paste it yourself)"] = post.short + picture
     for name, text in show.items():
         print(f"━━━ {name} ━━━\n{text}\n")
+        file = "dev.md" if name == "DEV" else f"{name.split()[0].strip(',').lower()}.txt"
+        (folder / file).write_text(text.removesuffix(picture) + "\n", encoding="utf-8", newline="\n")
+    print(f"Saved in {folder}. To change a text, edit post.md and run preview again.")
     if not post.ai:
         print("'ai' is empty, so DEV and Mastodon are left out: their rules ask for a note when AI helped.")
         print("Fill it in, or write 'none' if no AI was used. Otherwise choose the other sites with --to.\n")
@@ -380,7 +387,7 @@ def send(post: Post, targets: list[str], confirm: str, state_path: Path) -> None
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["preview", "post"])
-    parser.add_argument("--file", type=Path, default=Path("docs/launch/post.md"), help="links of sent posts go to the same name with .json")
+    parser.add_argument("--file", type=Path, default=POSTS / Path.cwd().name / "post.md", help="links of sent posts go to the same name with .json")
     parser.add_argument("--to", default=",".join(SEND), help="sites to post to, separated by commas")
     parser.add_argument("--confirm", default="", metavar="CODE")
     args = parser.parse_args()
@@ -389,7 +396,7 @@ def main() -> None:
         fail(f"--to knows only {', '.join(SEND)}")
     post = read_post(args.file)
     if args.command == "preview":
-        preview(post)
+        preview(post, args.file.parent)
     else:
         send(post, targets, args.confirm, args.file.with_suffix(".json"))
 

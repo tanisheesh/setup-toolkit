@@ -147,7 +147,7 @@ Get-Content .\.env | Where-Object { $_ -match '^\s*([A-Z_]+)\s*=\s*(.+)$' } |
 # Inside a research repo with docs/paper/draft.md
 uv run ..\setup-toolkit\scripts\publish-paper.py build
 
-# Inside a repo with docs/launch/post.md
+# Inside the repo. The post lives in Downloads\Social Media Posts\<repo folder>\post.md
 uv run ..\setup-toolkit\scripts\publish-post.py preview
 ```
 

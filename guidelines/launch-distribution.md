@@ -140,7 +140,7 @@ A DOI makes the work **citable**, but nobody finds a project through its DOI. Re
 
 ## 7. Common Post (Any Research Project, Free, Same Day)
 
-Sites that take any topic, cost nothing, and publish at once, without an endorsement or an invite. One file, `docs/launch/post.md`, holds the text for all of them.
+Sites that take any topic, cost nothing, and publish at once, without an endorsement or an invite. One file, `post.md`, holds the text for all of them. It lives in `Downloads\Social Media Posts\<repo folder>\`, together with the picture, one text file per site, and the links of the sent posts. **Never commit post texts to the repo.**
 
 | Site | Text | Who posts |
 |---|---|---|
@@ -155,11 +155,11 @@ Sites that take any topic, cost nothing, and publish at once, without an endorse
 | # | Step | Who |
 |---|---|---|
 | 1 | Demo, DOI, and repo are live | Agent |
-| 2 | Copy `repo-template/docs/launch/post.md` and fill it with real results | Agent |
-| 3 | `publish-post.py preview` shows every text | Agent |
+| 2 | Copy `social-template/post.md` to that folder and fill it with real results | Agent |
+| 3 | `publish-post.py preview` shows every text and saves one file per site | Agent |
 | 4 | **Read the texts, change what does not sound like you, and approve them** | User |
 | 5 | `publish-post.py post --confirm <CODE>` | Agent, only after step 4 |
-| 6 | Paste the X text and send the agent its link for `docs/launch/post.json` | User |
+| 6 | Paste the X text and send the agent its link for `post.json` | User |
 | 7 | Link every post on the website and in the README (`AGENTS.md`, Step 7) | Agent |
 
 **Writing rules (no AI slop):**

@@ -1,5 +1,5 @@
 // Copy to src/components/features/project-posts.tsx and render it on the homepage (final pass, Step 7).
-// Keep only the sites with a real post. The links are in docs/launch/post.json.
+// Keep only the sites with a real post. The links are in post.json in the posts folder.
 const VIDEO = {
   src: "/{{REPO_NAME}}-demo.mp4",
   poster: "/{{REPO_NAME}}-demo.jpg",
