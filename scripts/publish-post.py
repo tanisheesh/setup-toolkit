@@ -169,7 +169,7 @@ def request(method: str, url: str, data: Any = None, headers: dict[str, str] | N
             return json.loads(response.read() or b"null")
     except urllib.error.HTTPError as error:
         raise RuntimeError(f"HTTP {error.code}: {error.read().decode(errors='replace')[:300]}") from error
-    except (urllib.error.URLError, TimeoutError) as error:
+    except OSError as error:  # no connection, a timeout, or no answer
         raise RuntimeError(f"{error}. Look at the site before you try again, the post may be live") from error
 
 
@@ -281,9 +281,21 @@ def post_bundle(site: str, post: Post, text: dict[str, str], picture: bool = Tru
             "socialAccountTypes": [site],
             "data": {site: data},
         }
-        found = request("POST", f"{BUNDLE}/post/", body, auth)
+        try:
+            found = request("POST", f"{BUNDLE}/post/", body, auth)
+        except RuntimeError as error:
+            # Without an answer the post may still exist. Look before calling it a failure.
+            found = None if str(error).startswith("HTTP") else find_bundle(reference, auth)
+            if not found:
+                raise
     for _ in range(45):
-        state = request("GET", f"{BUNDLE}/post/{found['id']}", None, auth)
+        try:
+            state = request("GET", f"{BUNDLE}/post/{found['id']}", None, auth)
+        except RuntimeError as error:
+            if str(error).startswith("HTTP 4"):
+                raise
+            time.sleep(4)  # a slow answer says nothing about the post itself
+            continue
         if state["status"] == "POSTED":
             return str(((state.get("externalData") or {}).get(site) or {}).get("permalink") or "posted, no link given")
         if state["status"] == "ERROR":
