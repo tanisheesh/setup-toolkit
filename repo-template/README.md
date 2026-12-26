@@ -130,19 +130,14 @@ it like a product pitch, not a feature list.}}
 
 ## Live stats
 
-<!-- Auto-updating, never hand-typed. Views + 14-day unique visitors come from GitHub
-     Traffic via .github/workflows/repo-traffic.yml (daily, stored on the `repo-traffic`
-     branch); commits/month comes from shields.io. The traffic badges render after the
-     first workflow run (`gh workflow run repo-traffic.yml`). Clones are deliberately not
-     shown: CI checkouts, deploys, and bots inflate them. Delete on Private Product repos. -->
+<!-- Auto-updating, never hand-typed. The view counter (komarev.com) adds one each time the
+     README is loaded and starts at 0: no workflow, no token, no extra branch. Commits/month
+     comes from shields.io. Delete on Private Product repos. -->
 
 <p align="center">
-  <a href="https://github.com/tanisheesh/{{REPO_NAME}}/blob/repo-traffic/history.json"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftanisheesh%2F{{REPO_NAME}}%2Frepo-traffic%2Fbadges%2Fviews.json&style=flat-square" alt="Views"></a>
-  <a href="https://github.com/tanisheesh/{{REPO_NAME}}/blob/repo-traffic/history.json"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftanisheesh%2F{{REPO_NAME}}%2Frepo-traffic%2Fbadges%2Fvisitors.json&style=flat-square" alt="Unique visitors (14 days)"></a>
+  <img src="https://komarev.com/ghpvc/?username=tanisheesh-{{REPO_NAME}}&style=flat-square&color=06b6d4&label=views" alt="Views">
   <a href="https://github.com/tanisheesh/{{REPO_NAME}}/graphs/commit-activity"><img src="https://img.shields.io/github/commit-activity/m/tanisheesh/{{REPO_NAME}}?style=flat-square&label=commits&color=2563EB" alt="Commits per month"></a>
 </p>
-
-<p align="center"><sub>Views counted from GitHub Traffic since tracking started, refreshed daily. Visitors = unique visitors in the last 14 days.</sub></p>
 
 ---
 
