@@ -84,6 +84,7 @@ jobs:
               "](scripts/setup-subdomain.ps1)": "](scripts.md#setup-subdomainps1)",
               "](scripts/setup-search-indexing.ps1)": "](scripts.md#setup-search-indexingps1)",
               "](scripts/publish-paper.py)": "](scripts.md#publish-paperpy)",
+              "](scripts/publish-post.py)": "](scripts.md#publish-postpy)",
               "](.env.example)": "](scripts.md#environment-variables-envexample)",
               'href="AGENTS.md"': 'href="playbook/"',
               'href="guidelines/dev-guidelines.md"': 'href="guidelines/dev-guidelines/"',
@@ -158,7 +159,7 @@ jobs:
           scripts_lines = [
               "# Automation Scripts & Environment Setup",
               "",
-              "Scripts in `scripts/` configure GitHub repos, Vercel projects, GoDaddy subdomains, and search engine indexing, and publish papers as Zenodo preprints.",
+              "Scripts in `scripts/` configure GitHub repos, Vercel projects, GoDaddy subdomains, and search engine indexing, publish papers as Zenodo preprints, and post finished projects.",
               "",
               "## Environment Variables (`.env.example`)",
               "",
@@ -277,7 +278,7 @@ jobs:
           - [Launch & Distribution](https://setup-toolkit.tanisheesh.in/guidelines/launch-distribution/): ROI-ranked OSS launch playbook, GHCR Docker, Zenodo DOI archiving, and free preprints.
           - [Repo Mirror Templates](https://setup-toolkit.tanisheesh.in/starters/repo-template/): 1:1 mirror files for target repositories.
           - [Drop-In Stack Templates](https://setup-toolkit.tanisheesh.in/starters/stack-templates/): Copy-ready Next.js, Playwright, Vercel, and Render starters.
-          - [Automation Scripts](https://setup-toolkit.tanisheesh.in/scripts/): Scripts for GitHub, Vercel, GoDaddy DNS, search indexing, and Zenodo preprints.
+          - [Automation Scripts](https://setup-toolkit.tanisheesh.in/scripts/): Scripts for GitHub, Vercel, GoDaddy DNS, search indexing, Zenodo preprints, and project posts.
 
           ## Source & Author
 

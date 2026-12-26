@@ -97,6 +97,17 @@ jobs:
           uv run "$toolkit/scripts/publish-paper.py" build
           head -c 5 docs/paper/paper.pdf | grep -q '%PDF-'
 
+      - name: Preview a sample post with publish-post.py
+        run: |
+          set -euo pipefail
+          toolkit="$PWD"
+          sample="$(mktemp -d)"
+          mkdir -p "$sample/docs/launch"
+          sed -e 's/^tags:.*/tags: python/' -e 's/^image:.*/image:/' -e 's/{{[^}]*LINK}}/https:\/\/example.com/g' \
+            -e 's/{{[^}]*}}/Sample text./g' repo-template/docs/launch/post.md > "$sample/docs/launch/post.md"
+          cd "$sample"
+          uv run "$toolkit/scripts/publish-post.py" preview | grep -q 'post --confirm'
+
       - name: Verify no leaked secrets or broken doc footers
         run: |
           set -euo pipefail

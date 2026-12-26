@@ -144,6 +144,40 @@ A DOI makes the work **citable**, but nobody finds a project through its DOI. Re
 
 ---
 
+## 7. Common Post (Any Research Project, Free, Same Day)
+
+Five sites that take any topic, cost nothing, and publish at once, without an endorsement or an invite. One file, `docs/launch/post.md`, holds the text for all of them.
+
+| Site | Text | Who posts |
+|---|---|---|
+| **LinkedIn** | *Long* + picture | User, by hand |
+| **DEV** | *Article* (or *Long*) with title and tags | `publish-post.py` |
+| **Bluesky** | *Short* + picture | `publish-post.py` |
+| **Mastodon** | *Short* + AI note + picture | `publish-post.py` |
+| **Threads** | *Short* + AI note + picture | User, by hand |
+
+| # | Step | Who |
+|---|---|---|
+| 1 | Demo, DOI, and repo are live | Agent |
+| 2 | Copy `repo-template/docs/launch/post.md` and fill it with real results | Agent |
+| 3 | `publish-post.py preview` shows every text | Agent |
+| 4 | **Read the texts, change what does not sound like you, and approve them** | User |
+| 5 | `publish-post.py post --confirm <CODE>` | Agent, only after step 4 |
+| 6 | Paste the LinkedIn and Threads texts | User |
+
+**Writing rules (no AI slop):**
+- Open with the problem or the finding, never with "Excited to share" or "I'm thrilled".
+- Two or three real numbers, each with what it is compared to. No "game-changing", "revolutionary", "seamless", or "unlock".
+- Say one thing that went wrong or surprised you, and the limits.
+- Short plain sentences, no wall of hashtags, no emoji bullets.
+- A picture of a real result, never a generated illustration.
+- Say **preprint** where it is one, and keep the honest AI note. DEV and mastodon.social require it.
+- One post per project and site. Do not repost the same text.
+
+**Not in the common set (checked in December 2026):** X (a post with a link costs $0.20 through the API, by hand it is free), Hashnode (its API needs a paid plan), Medium (no new API tokens), Reddit and Hacker News (rules differ per community, and Hacker News does not want generated text). Ready-made posting tools on Apify ask for the account password, cookies, or a login token. Do not use them.
+
+---
+
 <div align="center">
 
 <h3>Tanish Poddar</h3>

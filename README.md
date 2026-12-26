@@ -99,6 +99,7 @@ Open your coding agent inside `my-app/` and say:
 | [`scripts/setup-subdomain.ps1`](scripts/setup-subdomain.ps1) | Wires `<sub>.tanisheesh.in` on **Vercel**, **Render**, **Railway**, **GitHub Pages**, or **Custom** targets via host APIs + GoDaddy CNAME |
 | [`scripts/setup-search-indexing.ps1`](scripts/setup-search-indexing.ps1) | Appends GoDaddy DNS TXT verification records safely and submits sitemaps/URLs to **IndexNow**, **Bing Webmaster API**, and **Google Search Console API** |
 | [`scripts/publish-paper.py`](scripts/publish-paper.py) | Turns `docs/paper/draft.md` into a PDF and publishes it as a **Zenodo preprint** with its own DOI: private draft first, public only after the author confirms the DOI |
+| [`scripts/publish-post.py`](scripts/publish-post.py) | Posts one approved text to **DEV, Bluesky, and Mastodon** through their free official APIs and prints the text for **LinkedIn** and **Threads** |
 | `mkdocs.yml` & `.github/workflows/pages.yml` | Compiles single-source repo Markdown, drop-in code starters, and script references directly into [`setup-toolkit.tanisheesh.in`](https://setup-toolkit.tanisheesh.in) with zero duplicated docs |
 
 ---
@@ -127,7 +128,7 @@ Every repo configured with [`repo-template/`](repo-template) gets:
 
 ## Credentials & Manual Scripts
 
-Copy [`.env.example`](.env.example) to `.env` (gitignored), fill in the tokens you use (`GITHUB_TOKEN`, `BOT_TOKEN`, `VERCEL_TOKEN`, `RENDER_API_KEY`, `GODADDY_KEY`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `ALERTS_TOKEN`, `ZENODO_TOKEN`, `INDEXNOW_KEY`, `BING_WEBMASTER_API_KEY`, `GSC_SERVICE_ACCOUNT_JSON`), and load `.env` into your PowerShell session before running scripts manually:
+Copy [`.env.example`](.env.example) to `.env` (gitignored), fill in the tokens you use (`GITHUB_TOKEN`, `BOT_TOKEN`, `VERCEL_TOKEN`, `RENDER_API_KEY`, `GODADDY_KEY`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `ALERTS_TOKEN`, `ZENODO_TOKEN`, `INDEXNOW_KEY`, `BING_WEBMASTER_API_KEY`, `GSC_SERVICE_ACCOUNT_JSON`, `DEVTO_API_KEY`, `BLUESKY_HANDLE`, `BLUESKY_APP_PASSWORD`, `MASTODON_URL`, `MASTODON_ACCESS_TOKEN`), and load `.env` into your PowerShell session before running scripts manually:
 
 ```powershell
 Get-Content .\.env | Where-Object { $_ -match '^\s*([A-Z_]+)\s*=\s*(.+)$' } |
@@ -146,6 +147,9 @@ Get-Content .\.env | Where-Object { $_ -match '^\s*([A-Z_]+)\s*=\s*(.+)$' } |
 
 # Inside a research repo with docs/paper/draft.md
 uv run ..\setup-toolkit\scripts\publish-paper.py build
+
+# Inside a repo with docs/launch/post.md
+uv run ..\setup-toolkit\scripts\publish-post.py preview
 ```
 
 ---

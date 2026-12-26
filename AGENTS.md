@@ -35,6 +35,7 @@
         PRD.md  ARCHITECTURE.md  DECISIONS.md  SETUP.md  DEPLOY.md
         USAGE.md                          ← only if repo exposes a CLI, SDK/package, or public API
         paper/draft.md                    ← paper skeleton (research repos with a real write-up only)
+        launch/post.md                    ← one post file for all sites (only when the project is posted)
         assets/logo.svg                   ← README logo (GitHub strips inline <svg>, so it has to be a file)
       .github/
         CODEOWNERS
@@ -89,6 +90,7 @@
       setup-subdomain.ps1                 ← adds <sub>.tanisheesh.in on Vercel/Render/Railway/GitHub Pages/Custom + GoDaddy CNAME
       setup-search-indexing.ps1           ← GoDaddy DNS TXT verify + IndexNow, Bing & Google Search Console sitemap submit
       publish-paper.py                    ← docs/paper/draft.md → PDF → Zenodo preprint with its own DOI (needs only uv)
+      publish-post.py                     ← docs/launch/post.md → DEV, Bluesky, Mastodon + text for LinkedIn and Threads (needs only uv)
     .env                                  ← real API tokens. SECRET, gitignored (see Safety rules)
     .env.example                          ← key names only
   <repo>/                                 ← the repo you are setting up
@@ -353,6 +355,19 @@ uv run "<TOOLKIT>\scripts\publish-paper.py" publish --confirm "<DOI>"
 ```
 
 **`publish` is public and permanent.** Give the user the PDF after `draft` and run `publish` only after they have read it and said yes to that DOI. Commit `docs/paper/zenodo.json` (record id and DOI, no secret), so that the next run adds a version instead of a second record.
+
+### Post → DEV, Bluesky, Mastodon, LinkedIn, Threads (only when the user asks to post)
+
+The sites, the writing rules and the order are in `guidelines/launch-distribution.md` §7. Run the script inside `<repo>`:
+
+```powershell
+uv run "<TOOLKIT>\scripts\publish-post.py" preview      # shows every text, no network
+
+# Load credentials as in Step 5, in the same command
+uv run "<TOOLKIT>\scripts\publish-post.py" post --confirm "<CODE>"
+```
+
+**`post` is public at once.** Show the user the whole output of `preview` and run `post` only after they have read it and said yes. LinkedIn and Threads are posted by the user. Commit `docs/launch/post.json` (links of the sent posts, no secret), so that nothing is posted twice.
 
 ## Step 7 — Verify and report
 

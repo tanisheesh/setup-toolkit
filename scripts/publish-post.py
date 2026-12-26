@@ -1,0 +1,314 @@
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║  TANISH'S SETUP TOOLKIT · tanisheesh.in                              ║
+# ║  One post file → DEV, Bluesky and Mastodon, text for the rest.       ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+#
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
+"""Post a finished project to DEV, Bluesky and Mastodon through their official APIs.
+
+Run it inside the target repo. Only uv is needed:
+
+  uv run <TOOLKIT>/scripts/publish-post.py preview               # shows every text, no network
+  uv run <TOOLKIT>/scripts/publish-post.py post --confirm <CODE>  # public at once
+
+`preview` prints the code. It changes with every edit, so only the text that was read can go out.
+LinkedIn and Threads are posted by hand: `preview` prints their text, ready to paste.
+The script never writes text itself.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+import uuid
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+DEVTO = os.environ.get("DEVTO_URL", "https://dev.to").rstrip("/")
+BLUESKY = os.environ.get("BLUESKY_URL", "https://bsky.social").rstrip("/")
+KEYS = {
+    "devto": ["DEVTO_API_KEY"],
+    "bluesky": ["BLUESKY_HANDLE", "BLUESKY_APP_PASSWORD"],
+    "mastodon": ["MASTODON_URL", "MASTODON_ACCESS_TOKEN"],
+}
+LINK = re.compile(r"https?://[^\s<>]*[^\s<>.,;:!?)]")
+IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
+
+
+@dataclass(frozen=True)
+class Post:
+    title: str
+    tags: list[str]
+    short: str
+    long: str
+    article: str
+    ai: str
+    image: Path | None
+    alt: str
+    cover: str
+
+    @property
+    def short_with_note(self) -> str:
+        return f"{self.short}\n\n{self.ai}"
+
+    @property
+    def long_with_note(self) -> str:
+        return f"{self.long}\n\n{self.ai}"
+
+    @property
+    def article_with_note(self) -> str:
+        return f"{self.article}\n\n{self.ai}"
+
+    @property
+    def code(self) -> str:
+        """Changes with any edit of the text, the settings or the picture."""
+        parts = [self.title, *self.tags, self.short, self.long, self.article, self.ai, self.alt, self.cover]
+        digest = hashlib.sha256("\0".join(parts).encode())
+        if self.image:
+            digest.update(self.image.read_bytes())
+        return digest.hexdigest()[:8]
+
+
+def fail(message: str) -> None:
+    raise SystemExit(f"error: {message}")
+
+
+def read_post(path: Path) -> Post:
+    if not path.exists():
+        fail(f"{path} does not exist. Start from repo-template/docs/launch/post.md")
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    if "{{" in text or "TODO" in text:
+        fail("the post still has a placeholder or a TODO")
+    head = re.match(r"---\n(.*?)\n---\n", text, re.DOTALL)
+    if not head:
+        fail("the post needs a settings block between two '---' lines at the top")
+        raise AssertionError
+    meta = {}
+    for line in head[1].splitlines():
+        key, _, value = line.partition(":")
+        meta[key.strip()] = value.strip()
+    parts = re.split(r"(?m)^## (Short|Long|Article)\s*$", text[head.end() :])
+    sections = {name: body.strip() for name, body in zip(parts[1::2], parts[2::2], strict=True)}
+    image = Path(meta["image"]) if meta.get("image") else None
+    post = Post(
+        title=meta.get("title", ""),
+        tags=[tag.strip() for tag in meta.get("tags", "").split(",") if tag.strip()],
+        short=sections.get("Short", ""),
+        long=sections.get("Long", ""),
+        article=sections.get("Article") or sections.get("Long", ""),
+        ai=meta.get("ai", ""),
+        image=image,
+        alt=meta.get("alt", ""),
+        cover=meta.get("cover", ""),
+    )
+    problems = check(post)
+    if problems:
+        fail("fix the post first:\n  - " + "\n  - ".join(problems))
+    return post
+
+
+def check(post: Post) -> list[str]:
+    mastodon = len(LINK.sub("x" * 23, post.short_with_note))  # Mastodon counts every link as 23
+    rules = [
+        (not post.title, "'title' is empty"),
+        (not post.short or not post.long, "the sections '## Short' and '## Long' are both needed"),
+        (not post.ai, "'ai' is empty. Say honestly how AI was used, or that it was not"),
+        (len(post.short) > 300, f"Short has {len(post.short)} characters, Bluesky allows 300"),
+        (mastodon > 500, f"Short plus the AI note has {mastodon} characters, Mastodon allows 500"),
+        (len(post.short_with_note) > 500, "Short plus the AI note is over 500 characters, the limit of Threads"),
+        (len(post.long_with_note) > 3000, "Long plus the AI note is over 3000 characters, the limit of LinkedIn"),
+        (not LINK.search(post.short) or not LINK.search(post.long), "Short and Long both need a link"),
+        (bool(re.search(r"\*\*|\]\(|^#", post.long, re.MULTILINE)), "Long must be plain text, LinkedIn shows Markdown as it is"),
+        (len(post.tags) > 4, "DEV allows 4 tags"),
+        (any(not tag.isalnum() for tag in post.tags), "DEV tags have only letters and digits"),
+    ]
+    if post.image:
+        rules += [
+            (not post.image.exists(), f"the picture {post.image} does not exist"),
+            (post.image.suffix.lower() not in IMAGE_TYPES, "the picture has to be a PNG or JPEG"),
+            (post.image.exists() and post.image.stat().st_size > 1_000_000, "the picture is over 1 MB, too big for Bluesky"),
+            (not post.alt, "'alt' is empty. Describe the picture for people who cannot see it"),
+        ]
+    return [message for broken, message in rules if broken]
+
+
+def request(method: str, url: str, data: Any = None, headers: dict[str, str] | None = None) -> Any:
+    body = data if isinstance(data, bytes) or data is None else json.dumps(data).encode()
+    call = urllib.request.Request(url, data=body, method=method)
+    for key, value in {"Content-Type": "application/json", "User-Agent": "setup-toolkit", **(headers or {})}.items():
+        call.add_header(key, value)
+    try:
+        with urllib.request.urlopen(call, timeout=60) as response:
+            return json.loads(response.read() or b"null")
+    except urllib.error.HTTPError as error:
+        raise RuntimeError(f"HTTP {error.code}: {error.read().decode(errors='replace')[:300]}") from error
+    except (urllib.error.URLError, TimeoutError) as error:
+        raise RuntimeError(f"{error}. Look at the site before you try again, the post may be live") from error
+
+
+def post_devto(post: Post) -> str:
+    article: dict[str, Any] = {
+        "title": post.title,
+        "body_markdown": post.article_with_note,
+        "published": True,
+        "tags": post.tags,
+    }
+    if post.cover:
+        article["main_image"] = post.cover
+    headers = {"api-key": os.environ["DEVTO_API_KEY"], "Accept": "application/vnd.forem.api-v1+json"}
+    return str(request("POST", f"{DEVTO}/api/articles", {"article": article}, headers)["url"])
+
+
+def link_facets(text: str) -> list[dict[str, Any]]:
+    """Bluesky shows a link only where a facet marks its position, counted in UTF-8 bytes."""
+    return [
+        {
+            "index": {"byteStart": len(text[: m.start()].encode()), "byteEnd": len(text[: m.end()].encode())},
+            "features": [{"$type": "app.bsky.richtext.facet#link", "uri": m[0]}],
+        }
+        for m in LINK.finditer(text)
+    ]
+
+
+def post_bluesky(post: Post) -> str:
+    login = {"identifier": os.environ["BLUESKY_HANDLE"], "password": os.environ["BLUESKY_APP_PASSWORD"]}
+    session = request("POST", f"{BLUESKY}/xrpc/com.atproto.server.createSession", login)
+    auth = {"Authorization": f"Bearer {session['accessJwt']}"}
+    now = datetime.datetime.now(datetime.UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    record: dict[str, Any] = {
+        "$type": "app.bsky.feed.post",
+        "text": post.short,
+        "createdAt": now,
+        "langs": ["en"],
+        "facets": link_facets(post.short),
+    }
+    if post.image:
+        data = post.image.read_bytes()
+        kind = {"Content-Type": IMAGE_TYPES[post.image.suffix.lower()]}
+        blob = request("POST", f"{BLUESKY}/xrpc/com.atproto.repo.uploadBlob", data, auth | kind)["blob"]
+        picture: dict[str, Any] = {"image": blob, "alt": post.alt}
+        if post.image.suffix.lower() == ".png":  # width and height sit at a fixed place in a PNG
+            size = [int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")]
+            picture["aspectRatio"] = {"width": size[0], "height": size[1]}
+        record["embed"] = {"$type": "app.bsky.embed.images", "images": [picture]}
+    body = {"repo": session["did"], "collection": "app.bsky.feed.post", "record": record}
+    created = request("POST", f"{BLUESKY}/xrpc/com.atproto.repo.createRecord", body, auth)
+    return f"https://bsky.app/profile/{session['handle']}/post/{created['uri'].rsplit('/', 1)[1]}"
+
+
+def post_mastodon(post: Post) -> str:
+    base = os.environ["MASTODON_URL"].rstrip("/")
+    auth = {"Authorization": f"Bearer {os.environ['MASTODON_ACCESS_TOKEN']}"}
+    status: dict[str, Any] = {"status": post.short_with_note, "visibility": "public", "language": "en"}
+    if post.image:
+        media = upload_mastodon(base, auth, post.image, post.alt)
+        status["media_ids"] = [media]
+    # The same key twice within an hour returns the first post instead of a second one.
+    return str(request("POST", f"{base}/api/v1/statuses", status, auth | {"Idempotency-Key": post.code})["url"])
+
+
+def upload_mastodon(base: str, auth: dict[str, str], image: Path, alt: str) -> str:
+    mark = uuid.uuid4().hex
+    kind = IMAGE_TYPES[image.suffix.lower()]
+    body = (
+        f'--{mark}\r\nContent-Disposition: form-data; name="description"\r\n\r\n{alt}\r\n'
+        f'--{mark}\r\nContent-Disposition: form-data; name="file"; filename="image{image.suffix.lower()}"\r\n'
+        f"Content-Type: {kind}\r\n\r\n"
+    ).encode()
+    body += image.read_bytes() + f"\r\n--{mark}--\r\n".encode()
+    form = {"Content-Type": f"multipart/form-data; boundary={mark}"}
+    media = request("POST", f"{base}/api/v2/media", body, auth | form)
+    for _ in range(15):  # the server may still be working on the picture
+        if media.get("url"):
+            return str(media["id"])
+        time.sleep(2)
+        media = request("GET", f"{base}/api/v1/media/{media['id']}", None, auth)
+    raise RuntimeError("the picture was not ready after 30 seconds. Nothing was posted")
+
+
+SEND: dict[str, Callable[[Post], str]] = {"devto": post_devto, "bluesky": post_bluesky, "mastodon": post_mastodon}
+
+
+def preview(post: Post) -> None:
+    picture = f"\n[picture: {post.image}]" if post.image else ""
+    show = {
+        "DEV": f"{post.title}\n[tags: {', '.join(post.tags) or 'none'}]\n\n{post.article_with_note}",
+        "Bluesky": post.short + picture,
+        "Mastodon": post.short_with_note + picture,
+        "LinkedIn (paste it yourself)": post.long_with_note + picture,
+        "Threads (paste it yourself)": post.short_with_note + picture,
+    }
+    for name, text in show.items():
+        print(f"━━━ {name} ━━━\n{text}\n")
+    print("Nothing is public yet. The author reads the texts above, then run:")
+    print(f"  post --confirm {post.code}")
+
+
+def send(post: Post, targets: list[str], confirm: str, state_path: Path) -> None:
+    if confirm != post.code:
+        fail("--confirm does not match the current text. Run 'preview' and read it again")
+    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+    for name in [name for name in targets if name in state]:
+        print(f"{name}: already posted, {state[name]}")
+    targets = [name for name in targets if name not in state]
+    # Check every key before the first post, so that a missing one does not leave half a launch.
+    missing = [key for name in targets for key in KEYS[name] if not os.environ.get(key, "").strip()]
+    if missing:
+        fail(f"not set: {', '.join(missing)}. Load <TOOLKIT>/.env in the same command, or choose sites with --to")
+    if "bluesky" in targets and not re.fullmatch(r"\w{4}(-\w{4}){3}", os.environ["BLUESKY_APP_PASSWORD"].strip()):
+        fail("BLUESKY_APP_PASSWORD is not an app password (xxxx-xxxx-xxxx-xxxx). Never use the account password")
+    failed = False
+    for name in targets:
+        try:
+            state[name] = SEND[name](post)
+        except RuntimeError as error:
+            failed = True
+            print(f"{name}: FAILED, {error}")
+            continue
+        state_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(f"{name}: {state[name]}")
+    if failed:
+        raise SystemExit(1)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=["preview", "post"])
+    parser.add_argument("--file", type=Path, default=Path("docs/launch/post.md"), help="links of sent posts go to the same name with .json")
+    parser.add_argument("--to", default="devto,bluesky,mastodon", help="sites to post to, separated by commas")
+    parser.add_argument("--confirm", default="", metavar="CODE")
+    args = parser.parse_args()
+    targets = [name.strip() for name in args.to.split(",")]
+    if set(targets) - set(SEND):
+        fail(f"--to knows only {', '.join(SEND)}")
+    post = read_post(args.file)
+    if args.command == "preview":
+        preview(post)
+    else:
+        send(post, targets, args.confirm, args.file.with_suffix(".json"))
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    main()
+
+# ──────────────────────────────────────────────────────────────────────────
+#  Tanish Poddar
+#  Website   https://tanisheesh.in
+#  LinkedIn  https://linkedin.com/in/tanisheesh
+#  GitHub    https://github.com/tanisheesh
+#  Email     hi@tanisheesh.in
+# ──────────────────────────────────────────────────────────────────────────

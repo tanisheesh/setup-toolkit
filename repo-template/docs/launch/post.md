@@ -1,0 +1,36 @@
+---
+title: {{TITLE: the finding in one plain sentence}}
+tags: {{UP_TO_FOUR_DEV_TAGS, letters and digits only}}
+image: {{PATH_OF_A_REAL_RESULT_PICTURE, PNG or JPEG under 1 MB, or leave empty}}
+alt: {{WHAT_THE_PICTURE_SHOWS}}
+cover:
+ai: {{HOW_AI_WAS_USED, one honest sentence}}
+---
+
+## Short
+
+{{WHAT_I_MEASURED_OR_BUILT in one sentence}}
+
+{{THE_MOST_SURPRISING_NUMBER, with what it is compared to}}
+
+{{DEMO_LINK}}
+{{DOI_LINK}}
+
+## Long
+
+{{THE_PROBLEM in one or two plain sentences}}
+
+{{WHAT_I_DID in two or three sentences}}
+
+What I found:
+
+- {{RESULT_1 with its number}}
+- {{RESULT_2 with its number}}
+
+{{WHAT_WENT_WRONG_OR_SURPRISED_ME}}
+
+{{LIMITS, and "This is a preprint, not peer reviewed."}}
+
+Demo: {{DEMO_LINK}}
+Paper: {{DOI_LINK}}
+Code: {{REPO_LINK}}
