@@ -109,7 +109,7 @@ The default route for every project with a real write-up. It costs nothing, take
 
 | # | Step | Who |
 |---|---|---|
-| 1 | Write `docs/paper/draft.md` from `repo-template/docs/paper/draft.md`: real results only, limits, an honest **Use of AI** section, complete references | Agent |
+| 1 | Write `docs/paper/draft.md` from `repo-template/docs/paper/draft.md`, following `paper-guidelines.md` and its checklist: real results only, limits, an honest **Use of AI** section, complete references | Agent |
 | 2 | `publish-paper.py build` makes the PDF, `publish-paper.py draft` reserves the DOI and uploads a private draft | Agent |
 | 3 | **Read the whole PDF and approve it.** Never skip this | User |
 | 4 | `publish-paper.py publish --confirm <DOI>` | Agent, only after step 3 |

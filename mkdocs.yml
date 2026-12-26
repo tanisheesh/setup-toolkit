@@ -107,6 +107,7 @@ nav:
       - Security Guidelines: guidelines/security-guidelines.md
       - Testing Pyramid: guidelines/testing-guidelines.md
       - SEO & AI Search: guidelines/seo-guidelines.md
+      - Paper Writing: guidelines/paper-guidelines.md
       - Launch & Distribution: guidelines/launch-distribution.md
       - Commit Style: guidelines/commit-style.md
   - Templates:

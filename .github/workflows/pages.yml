@@ -273,6 +273,7 @@ jobs:
           - [Security Guidelines](https://setup-toolkit.tanisheesh.in/guidelines/security-guidelines/): Boundary validation, auth/IDOR, HMAC webhooks, SSRF, and LLM safety.
           - [Testing Pyramid](https://setup-toolkit.tanisheesh.in/guidelines/testing-guidelines/): Unit, integration, E2E Playwright, and static security verification.
           - [SEO & AI Search](https://setup-toolkit.tanisheesh.in/guidelines/seo-guidelines/): Crawlability, sitemaps, AI crawlers, JSON-LD, and Search Console/IndexNow.
+          - [Paper Writing](https://setup-toolkit.tanisheesh.in/guidelines/paper-guidelines/): Order of work, section contents, and a pre-publication checklist.
           - [Launch & Distribution](https://setup-toolkit.tanisheesh.in/guidelines/launch-distribution/): ROI-ranked OSS launch playbook, GHCR Docker, Zenodo DOI archiving, and free preprints.
           - [Repo Mirror Templates](https://setup-toolkit.tanisheesh.in/starters/repo-template/): 1:1 mirror files for target repositories.
           - [Drop-In Stack Templates](https://setup-toolkit.tanisheesh.in/starters/stack-templates/): Copy-ready Next.js, Playwright, Vercel, and Render starters.

@@ -110,6 +110,8 @@ def to_typst(markdown: str) -> str:
     )
     text = text.replace("\r\n", "\n")  # pandoc on Windows
     text = re.sub(r"(?s)caption: \[\s+(.*?)\s+\]\n\)", r"caption: [\1])", text)  # "Figure 1: ..." on one line
+    # A "**Table 1.** ..." paragraph is the caption of the table below it: keep both on one page.
+    text = re.sub(r"(?ms)^(#strong\[Table \d+\.\].*?)\n\n", r"#block(sticky: true)[\1]\n\n", text)
     return re.sub(r"(?m)^<[^<>\n]+>$", "", text)  # labels made from headings can clash
 
 

@@ -6,9 +6,17 @@
 
 ---
 
-## 1. Problem
+<!-- What each section must contain: guidelines/paper-guidelines.md in the setup toolkit. -->
 
-{{What is unknown, for whom it matters, and the research questions.}}
+## 1. Introduction
+
+{{The problem with a concrete example, and for whom it matters.}}
+
+- **RQ1.** {{First research question.}}
+
+**Contributions.** {{What is new here and what comes from earlier work.}}
+
+- {{A claim that could be proven wrong, with its main number (Section 4.1).}}
 
 ---
 
@@ -20,13 +28,25 @@
 
 ## 3. Method
 
-{{Setup, data, metrics, baselines, and what was fixed before the main run.}}
+{{Data and splits, model, settings and how they were chosen, baselines, metrics and why they fit.}}
+
+{{Hardware, software versions, total run time, number of runs and seeds, and how intervals were computed.}}
+
+{{What was fixed before the main run, and what changed later.}}
 
 ---
 
 ## 4. Results
 
-{{One subsection per research question. Tables with intervals. Report failed and negative results.}}
+### 4.1 RQ1: {{short name}}
+
+{{The answer first, then the evidence. Report failed and negative results.}}
+
+**Table 1.** {{What the table shows, over how many runs, and what the intervals cover.}}
+
+| {{Case}} | {{Metric with interval}} |
+|---|---|
+| {{Baseline}} | {{Value}} |
 
 ---
 
@@ -42,10 +62,22 @@
 
 ---
 
+## Broader impact
+
+{{Possible misuse or harm, and what limits it.}}
+
+---
+
 ## Use of AI
 
 {{What an AI assistant wrote or ran, and with which tool. State it plainly, also when it did most of the work.}}
 The author is responsible for the content.
+
+---
+
+## Code and data
+
+{{Repository link, licences of the code and the data, and the exact commands that repeat the results.}}
 
 ---
 

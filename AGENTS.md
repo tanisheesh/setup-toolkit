@@ -81,6 +81,7 @@
       security-guidelines.md              ← app/API/LLM security rules (mandatory)
       testing-guidelines.md               ← 4-layer testing pyramid (mandatory)
       seo-guidelines.md                   ← Google + AI search SEO & E-E-A-T rules (mandatory for public web apps)
+      paper-guidelines.md                 ← how to write a paper: order of work, sections, checklist (research repos with a write-up)
       launch-distribution.md              ← OSS directories, Show HN, Peerlist, Awesome lists, Zenodo & research discovery playbook
     scripts/
       setup-github-repo.ps1               ← GitHub metadata, ruleset, labels, security, secrets (incl. Zenodo & IndexNow)
@@ -341,7 +342,7 @@ If a credential is missing (and no local CLI fallback exists), **stop and tell t
 
 ### Paper → Zenodo preprint (Research repos with a write-up)
 
-The whole flow, including ORCID and Google Scholar, is in `guidelines/launch-distribution.md` §5. Run the script inside `<repo>`. With a website, add `--pdf web/public/paper.pdf` (or `public/paper.pdf`) to **every** command:
+Write the draft with `guidelines/paper-guidelines.md` and go through its checklist first. The whole publishing flow, including ORCID and Google Scholar, is in `guidelines/launch-distribution.md` §5. Run the script inside `<repo>`. With a website, add `--pdf web/public/paper.pdf` (or `public/paper.pdf`) to **every** command:
 
 ```powershell
 uv run "<TOOLKIT>\scripts\publish-paper.py" build --ref v1.0.0     # PDF only, no network
