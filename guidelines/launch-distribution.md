@@ -114,6 +114,8 @@ The default route for every project with a real write-up. It costs nothing, take
 | 7 | Google Scholar profile → **+** → *Add article manually* | User |
 
 **Rules:**
+- **File name on Zenodo:** `<author>-<year>-<repo>.pdf` (for example `poddar-2026-ciphercut.pdf`), never `paper.pdf`. The script sets it. Within 30 days after publishing it can still be corrected on the record page under *Edit files*, and the DOI stays the same.
+- **Views and downloads** come from real readers only. Never inflate them with scripts, exchanges, or bought traffic.
 - A published DOI is **permanent**. A mistake is fixed with a new version (`draft` again), and the old one stays online.
 - Say **preprint** in the README, on the site, and on a CV. Never claim a review that has not happened, and do not add a line that there was none either: a review can follow later, and the line would then be out of date everywhere.
 - A manual Scholar entry shows on the profile at once. Scholar search indexes the paper by itself, within weeks and without a guarantee.

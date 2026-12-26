@@ -205,6 +205,13 @@ def zenodo_metadata(meta: dict[str, Any], paper: Paper, args: argparse.Namespace
     }
 
 
+def public_name(args: argparse.Namespace, meta: dict[str, Any]) -> str:
+    """The name readers see on Zenodo and after a download, for example poddar-2026-ciphercut.pdf."""
+    family = meta["creators"][0]["name"].partition(",")[0]
+    parts = [family, args.date[:4], repo_url(meta).rstrip("/").rsplit("/", 1)[1]]
+    return re.sub(r"[^a-z0-9]+", "-", " ".join(parts).lower()).strip("-") + ".pdf"
+
+
 def make_draft(args: argparse.Namespace, meta: dict[str, Any], state: dict[str, Any]) -> None:
     paper = read_paper(args.draft.read_text(encoding="utf-8"))
     if state.get("published"):
@@ -221,7 +228,8 @@ def make_draft(args: argparse.Namespace, meta: dict[str, Any], state: dict[str, 
     build(args, meta, doi)
     for old in record.get("files", []):
         request("DELETE", f"{url}/files/{old['id']}")
-    request("PUT", f"{record['links']['bucket']}/{args.pdf.name}", args.pdf.read_bytes())
+    request("PUT", f"{record['links']['bucket']}/{public_name(args, meta)}", args.pdf.read_bytes())
+    print(f"file name:     {public_name(args, meta)}")
     print(f"private draft: {record['links']['html']}")
     print(f"reserved DOI:  {doi}")
     print("Nothing is public yet. The author reads the PDF, then run: publish --confirm <DOI>")
