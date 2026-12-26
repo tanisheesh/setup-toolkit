@@ -70,6 +70,21 @@ class Post:
     alt: str
     cover: str
     reddit: str
+    hashtags: list[str]
+    topic: str
+
+    @property
+    def linkedin(self) -> str:
+        return self.with_hashtags(self.long, 5)
+
+    @property
+    def x(self) -> str:
+        """Up to two hashtags, as far as they fit. X counts every link as 23 characters."""
+        fits = [n for n in (2, 1) if len(LINK.sub("x" * 23, self.with_hashtags(self.short, n))) <= 280]
+        return self.with_hashtags(self.short, fits[0]) if fits else self.short
+
+    def with_hashtags(self, text: str, most: int) -> str:
+        return "\n\n".join([text, " ".join(f"#{tag}" for tag in self.hashtags[:most])]).strip()
 
     @property
     def short_with_note(self) -> str:
@@ -86,6 +101,7 @@ class Post:
     def code(self) -> str:
         """Changes with any edit of the text, the settings or the picture."""
         parts = [self.title, *self.tags, self.short, self.long, self.article, self.ai, self.alt, self.cover, self.reddit]
+        parts += [*self.hashtags, self.topic]
         digest = hashlib.sha256("\0".join(parts).encode())
         if self.image:
             digest.update(self.image.read_bytes())
@@ -124,6 +140,8 @@ def read_post(path: Path) -> Post:
         alt=meta.get("alt", ""),
         cover=meta.get("cover", ""),
         reddit=meta.get("reddit", ""),
+        hashtags=[tag.strip().lstrip("#") for tag in meta.get("hashtags", "").split(",") if tag.strip()],
+        topic=meta.get("topic", ""),
     )
     problems = check(post)
     if problems:
@@ -133,17 +151,20 @@ def read_post(path: Path) -> Post:
 
 def check(post: Post) -> list[str]:
     mastodon = len(LINK.sub("x" * 23, post.short_with_note))  # Mastodon and X count every link as 23
-    x = len(LINK.sub("x" * 23, post.short))
+    x = len(LINK.sub("x" * 23, post.x))
     rules = [
         (not post.title, "'title' is empty"),
         (not post.short or not post.long, "the sections '## Short' and '## Long' are both needed"),
         (len(post.short) > 300, f"Short has {len(post.short)} characters, Bluesky allows 300"),
         (mastodon > 500, f"Short plus the AI note has {mastodon} characters, Mastodon allows 500"),
         (x > 280, f"Short has {x} characters with short links, X allows 280"),
-        (len(post.long) > 3000, f"Long has {len(post.long)} characters, LinkedIn allows 3000"),
+        (len(post.linkedin) > 3000, f"Long plus hashtags has {len(post.linkedin)} characters, LinkedIn allows 3000"),
         (not LINK.search(post.short) or not LINK.search(post.long), "Short and Long both need a link"),
         (bool(re.search(r"\*\*|\]\(|^#", post.long, re.MULTILINE)), "Long must be plain text, LinkedIn shows Markdown as it is"),
         (len(post.tags) > 4, "DEV allows 4 tags"),
+        (len(post.hashtags) > 5, "use 3 to 5 hashtags, more looks like spam"),
+        (any(not tag.isalnum() or tag.isdigit() for tag in post.hashtags), "a hashtag has only letters and digits, like MachineLearning"),
+        (len(post.topic) > 50 or bool(re.search(r"[.&#]", post.topic)), "the Threads topic has up to 50 characters, without . & or #"),
         (len(post.title) > 300, "the title is over 300 characters, the limit of Reddit"),
         (bool(post.reddit) and not re.fullmatch(r"[ur]/[\w-]+", post.reddit), "'reddit' has to look like u/name or r/name"),
         (any(not tag.isalnum() for tag in post.tags), "DEV tags have only letters and digits"),
@@ -332,8 +353,8 @@ SEND: dict[str, Callable[[Post], str]] = {
     "devto": post_devto,
     "bluesky": post_bluesky,
     "mastodon": post_mastodon,
-    "linkedin": lambda post: post_bundle("LINKEDIN", post, {"text": post.long}),
-    "threads": lambda post: post_bundle("THREADS", post, {"text": post.short}),
+    "linkedin": lambda post: post_bundle("LINKEDIN", post, {"text": post.linkedin}),
+    "threads": lambda post: post_bundle("THREADS", post, {"text": post.short} | ({"topicTag": post.topic} if post.topic else {})),
     "reddit": post_reddit,
 }
 
@@ -345,16 +366,19 @@ def preview(post: Post, folder: Path) -> None:
         "DEV": f"{post.title}\n[tags: {', '.join(post.tags) or 'none'}]\n\n{post.article_with_note}",
         "Bluesky": post.short + picture,
         "Mastodon": post.short_with_note + picture,
-        "LinkedIn": post.long + picture,
+        "LinkedIn": post.linkedin + picture,
         "Threads": post.short + picture,
     }
     if post.reddit:
         show[f"Reddit, {post.reddit}"] = f"{post.title}\n\n{post.long}"
-    show["X (paste it yourself)"] = post.short + picture
+    show["X (paste it yourself)"] = post.x + picture
     for name, text in show.items():
         print(f"━━━ {name} ━━━\n{text}\n")
         file = "dev.md" if name == "DEV" else f"{name.split()[0].strip(',').lower()}.txt"
         (folder / file).write_text(text.removesuffix(picture) + "\n", encoding="utf-8", newline="\n")
+    print(f"Threads topic: {post.topic or 'none'}")
+    if not post.hashtags or not post.topic:
+        print("'hashtags' or 'topic' is empty: LinkedIn, X and Threads show the post to fewer people without them.")
     print(f"Saved in {folder}. To change a text, edit post.md and run preview again.")
     if not post.ai:
         print("'ai' is empty, so DEV and Mastodon are left out: their rules ask for a note when AI helped.")

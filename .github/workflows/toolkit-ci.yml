@@ -104,7 +104,7 @@ jobs:
           sample="$(mktemp -d)"
           export POSTS_DIR="$sample"
           mkdir -p "$sample/demo"
-          sed -e 's/^tags:.*/tags: python/' -e 's/^image:.*/image:/' -e 's/{{[^}]*LINK}}/https:\/\/example.com/g' \
+          sed -e 's/^tags:.*/tags: python/' -e 's/^image:.*/image:/' -e 's/^hashtags:.*/hashtags: Python, Testing/' -e 's/^topic:.*/topic: Python/' -e 's/{{[^}]*LINK}}/https:\/\/example.com/g' \
             -e 's/{{[^}]*}}/Sample text./g' social-template/post.md > "$sample/demo/post.md"
           cd "$sample/demo"
           uv run "$toolkit/scripts/publish-post.py" preview | grep 'post --confirm'

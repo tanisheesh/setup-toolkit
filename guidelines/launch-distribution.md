@@ -146,13 +146,13 @@ Sites that take any topic, cost nothing, and publish at once, without an endorse
 
 | Site | Text | Who posts |
 |---|---|---|
-| **LinkedIn** | *Long* + picture | `publish-post.py`, through bundle.social |
+| **LinkedIn** | *Long* + 3 to 5 hashtags + picture | `publish-post.py`, through bundle.social |
 | **DEV** | *Article* (or *Long*) + AI note, with title and tags | `publish-post.py` |
 | **Bluesky** | *Short* + picture | `publish-post.py` |
 | **Mastodon** | *Short* + AI note + picture | `publish-post.py` |
-| **Threads** | *Short* + picture | `publish-post.py`, through bundle.social |
+| **Threads** | *Short* + one topic + picture | `publish-post.py`, through bundle.social |
 | **Reddit** | Title + *Long*, on the own profile (`reddit: u/tanisheesh`) | `publish-post.py`, through bundle.social |
-| **X** | *Short* + picture | User, by hand |
+| **X** | *Short* + the first 2 hashtags + picture | User, by hand |
 
 | # | Step | Who |
 |---|---|---|
@@ -168,7 +168,11 @@ Sites that take any topic, cost nothing, and publish at once, without an endorse
 - Open with the problem or the finding, never with "Excited to share" or "I'm thrilled".
 - Two or three real numbers, each with what it is compared to. No "game-changing", "revolutionary", "seamless", or "unlock".
 - Say one thing that went wrong or surprised you, and the limits.
-- Short plain sentences, no wall of hashtags, no emoji bullets.
+- Short plain sentences, no emoji bullets.
+- **Keywords:** write the words people search for (the full name of the method, the field, the main tool) into the text itself, in the first two lines where it reads naturally. LinkedIn matches the text more than the hashtags.
+- **Hashtags (`hashtags:`):** 3 to 5, from narrow to broad, in CamelCase, all about the subject. LinkedIn gets all of them at the end, X the first two if they fit in 280 characters, so put short ones first. No `#viral`, `#trending`, or tags of other subjects.
+- **Threads topic (`topic:`):** Threads has one topic per post instead of hashtags. Take a broad one that exists already, for example *Machine Learning*.
+- Set all of this **before** posting. LinkedIn can be edited later, X only with Premium, and Threads only shortly after posting.
 - A picture of a real result, never a generated illustration.
 - Say **preprint** where it is one, without a line about peer review.
 - The AI note goes only to DEV and Mastodon, where the rules ask for it (`ai:` in the post file). Without a note, skip these two. The paper always keeps its "Use of AI" section.

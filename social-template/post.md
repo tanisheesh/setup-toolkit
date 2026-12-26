@@ -5,6 +5,8 @@ image: {{PATH_OF_A_REAL_RESULT_PICTURE, PNG or JPEG under 1 MB, or leave empty}}
 alt: {{WHAT_THE_PICTURE_SHOWS}}
 cover:
 reddit: u/tanisheesh
+hashtags: {{THREE_TO_FIVE, most important first, letters and digits only. LinkedIn gets all, X the first two}}
+topic: {{ONE_THREADS_TOPIC, for example Machine Learning}}
 ai: {{NOTE_FOR_DEV_AND_MASTODON on how AI helped, 'none' if it did not, empty to skip both sites}}
 ---
 
