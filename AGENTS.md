@@ -71,6 +71,7 @@
       error.tsx                           → <repo>/src/app/error.tsx (graceful error boundary)
       privacy-page.tsx                    → <repo>/src/app/privacy/page.tsx (grounded Privacy Policy)
       terms-page.tsx                      → <repo>/src/app/terms/page.tsx (grounded Terms of Use)
+      project-posts.tsx                   → <repo>/src/components/features/project-posts.tsx (demo video + links of the posts, final pass)
       paper-page.tsx                      → <repo>/src/app/paper/page.tsx (preprint page with Google Scholar tags, once a DOI exists)
       playwright.config.ts                → <repo>/playwright.config.ts
       smoke.spec.ts                       → <repo>/tests/e2e/smoke.spec.ts (E2E + a11y + health + SEO + 404 + footer)
@@ -82,7 +83,7 @@
       testing-guidelines.md               ← 4-layer testing pyramid (mandatory)
       seo-guidelines.md                   ← Google + AI search SEO & E-E-A-T rules (mandatory for public web apps)
       paper-guidelines.md                 ← how to write a paper: order of work, sections, checklist (research repos with a write-up)
-      launch-distribution.md              ← OSS directories, Show HN, Peerlist, Awesome lists, Zenodo & research discovery playbook
+      launch-distribution.md              ← OSS directories, niche Reddit, Peerlist, Awesome lists, Zenodo & research discovery playbook
     scripts/
       setup-github-repo.ps1               ← GitHub metadata, ruleset, labels, security, secrets (incl. Zenodo & IndexNow)
       setup-vercel-project.ps1            ← Vercel project runtime, security & region optimization
@@ -171,7 +172,7 @@ Also ask: *"Which steps should I run: docs & runtime AGENTS.md / web shell & SEO
 ### Repo Profiles (Adjust Standards by Type)
 
 - **Portfolio (default public):** `GPL-3.0` + GitHub Sponsors & Buy Me a Coffee (`FUNDING.yml` + footer links + README badges), `*.tanisheesh.in`, SEO/AI-search & legal pages, full docs + promo demo + CodeQL/Gitleaks.
-- **Research / Academic:** Same as Portfolio/OSS **plus** `CITATION.cff` + `.zenodo.json` (pre-filled with ORCID `0009-0008-3809-4192`), the Zenodo DOI badge slot on README Line 1, the README **Citation** section, and the research discovery steps in `guidelines/launch-distribution.md` §6. A real write-up goes out as a free Zenodo preprint (Step 6, "Paper").
+- **Research / Academic:** Same as Portfolio/OSS **plus** `CITATION.cff` + `.zenodo.json` (pre-filled with ORCID `0009-0008-3809-4192`), the Zenodo DOI badge slot in the README badge block, the README **Citation** section, and the research discovery steps in `guidelines/launch-distribution.md` §6. A real write-up goes out as a free Zenodo preprint (Step 6, "Paper").
 - **Private Product:** Omit `GPL-3.0` & Sponsors; keep internal architecture/runbooks sharp; note CodeQL/Dependency Review skip unless GHAS is enabled; never expose stealth URLs/secrets.
 - **Client Website:** Preserve client branding, custom client domain, client footer/legal pages, and client license/copyright (do not force `GPL-3.0`, Sponsors, or `*.tanisheesh.in`).
 - **OSS Package / CLI:** Include `docs/USAGE.md` with install, flags/SDK signatures, GitHub Sponsors & Buy Me a Coffee, and release/registry checklist; omit UI-only files if no frontend exists.
@@ -191,13 +192,13 @@ Copy each file from `repo-template/` to the **same relative path** in the repo, 
 7. **README:**
    - Pick the logo from lucide.dev, paste its paths into `docs/assets/logo.svg`, and keep the `<img>` in the README. Never inline an `<svg>` in Markdown: GitHub strips it and the logo disappears.
    - Keep the centered quick-link bar (`Live Demo · API Docs · Architecture · Setup · Decisions`) under the tagline (dropping links that don't apply).
-   - **Badges (strict 2-row format, zero blue-line bug):**
+   - **Badges (one block, fixed order, zero blue-line bug):**
      - ALWAYS write `<a href="..."><img ...></a>` on ONE line with ZERO spaces/newlines between `<a>`, `<img>`, and `</a>`.
-     - **Line 1:** uniform `shields.io` (`style=flat-square`) status & metadata badges only (`CI`, `CodeQL`, `License`, plus optional `pkg.go.dev`/`PyPI`/`npm` if published).
-     - **Line 2 (after `<br>`):** core tech stack actually used in this repo — **NEVER put version numbers on tech badges** (e.g. `Next.js`, `Python`, `FastAPI` — never `Next.js 16` or `Python 3.12`).
-   - Keep the **Live stats** section (views, commits/month) on public repos and delete it on Private Product repos. Never swap those badges for hand-typed numbers. The view counter uses `username=tanisheesh-<repo>`, so every repo counts on its own.
+     - **Order, without `<br>`:** `CI` · `CodeQL` · tech stack · package (`pkg.go.dev`/`PyPI`/`npm`) or DOI badge if there is one · `License` · `Sponsor` · `Buy Me a Coffee` · `views`. All flat-square.
+     - **Tech stack:** only what this repo really uses, and **NEVER with version numbers** (e.g. `Next.js`, `Python`, `FastAPI` — never `Next.js 16` or `Python 3.12`).
+     - **Views:** the counter uses `username=tanisheesh-<repo>`, so every repo counts on its own. Leave it out on Private Product repos. No separate stats section and no commit counter.
    - Keep it crisp and showcase-oriented (~130–160 rendered lines max; **no Quick Start / install walkthrough in `README.md`** — keep setup in `docs/SETUP.md` and end-user usage in `docs/USAGE.md`).
-   - If the project has a UI / product demo and the `/brag` skill is installed, optionally generate a launch video with it (`brag-output/brag.mp4`) and embed it under **Demo** (recommended: drag-and-drop into GitHub to get a `user-attachments` inline video URL without bloating Git; or store a compact `< 5MB` `docs/assets/demo.mp4`). Otherwise drop the **Demo** section cleanly.
+   - Drop the **Demo** and **Posts about this project** sections until there is a video or a post. The final pass (Step 7) fills them.
    - In the Docs table, keep only rows for files that exist.
 8. **`docs/` depth (PRD, ARCHITECTURE, DECISIONS, SETUP, DEPLOY, optional USAGE):**
    - `PRD.md`: include quantified before/after baseline, Given/When/Then acceptance criteria, edge-case matrix, and unit economics/quota math.
@@ -307,7 +308,6 @@ The script configures:
   - `Releases`: **ON** only if cutting semver releases / Zenodo DOIs; **OFF** otherwise.
   - `Packages`: **ON** only if publishing GHCR Docker images / packages (`Dockerfile` present); **OFF** otherwise.
   - `Deployments`: **ON** if deployed on Vercel or GitHub Pages; **OFF** if undeployed or Render/Streamlit.
-- **Social preview (`Settings → General → Social preview`):** Upload a custom `1280×640px` branded preview card for flagship repos before launching on Show HN, X, LinkedIn, or Peerlist.
 
 Run this **after** the user has pushed, since the repo must exist on GitHub.
 
@@ -365,25 +365,42 @@ uv run "<TOOLKIT>\scripts\publish-post.py" preview      # shows every text, no n
 uv run "<TOOLKIT>\scripts\publish-post.py" post --confirm "<CODE>"
 ```
 
-**`post` is public at once.** Show the user the whole output of `preview` and run `post` only after they have read it and said yes. X is posted by the user. Commit `docs/launch/post.json` (links of the sent posts, no secret), so that nothing is posted twice.
+**`post` is public at once.** Show the user the whole output of `preview` and run `post` only after they have read it and said yes. X is posted by the user: add its link to `docs/launch/post.json` as `"x"`. Commit that file (links of the sent posts, no secret), so that nothing is posted twice and the final pass (Step 7) finds every link.
 
-## Step 7 — Verify and report
+## Step 7 — Final pass (when everything else is finished)
+
+The last round before a project counts as done. Run it after the site, the release, the paper, and the posts are live, because each of them changes what the README, the site, and the GitHub page should say. Keep this order: SEO comes after the last change to the site.
+
+| # | Do | Details |
+|---|---|---|
+| 1 | **Demo video** | Make it with `/brag` if the skill is installed. **Rename it before uploading it anywhere:** `brag-output/brag.mp4` → `<repo>-demo.mp4`, poster `brag.jpg` → `<repo>-demo.jpg`. The user watches it before it goes public |
+| 2 | **Website** | Copy/fill `stack-templates/project-posts.tsx`: the video (file and poster in `public/`, under 5 MB) and a link to **every** post from `docs/launch/post.json` |
+| 3 | **README** | The video under **Demo**, a badge for every post under **Posts about this project**, the DOI, and the badge order of Step 3 |
+| 4 | **Docs** | Compare `README.md`, `AGENTS.md`, `CHANGELOG.md`, `CITATION.cff`, and everything in `docs/` with the code as it is now. Fix old numbers, commands, routes, and links |
+| 5 | **SEO of the whole site** | Every page against `guidelines/seo-guidelines.md`: titles, descriptions, canonicals, `sitemap.xml`, `/llms.txt`, JSON-LD (Google Rich Results Test), and Lighthouse mobile |
+| 6 | **GitHub page** | Description, homepage, and topics again with `setup-github-repo.ps1 -SkipRepoSettings -SkipSecurity -SkipRuleset -SkipLabels -SkipSecrets`, and the About ⚙️ sidebar of Step 5 |
+| 7 | **Go live** | All checks pass, the user approves the push, then test the live site and run `setup-search-indexing.ps1` once more |
+
+Skip only what the project does not have, and name it in the report. Only after this pass is the project done.
+
+## Step 8 — Verify and report
 
 Check, then report to the user as a checklist:
 
 - [ ] `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `ACCESSIBILITY.md` (if UI repo), `CITATION.cff` + `.zenodo.json` (if Research repo), and `docs/PRD.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `SETUP.md`, `DEPLOY.md` (plus `USAGE.md` if CLI/SDK/API) exist, with no `{{` and no `<!--` left
   (`grep -rn "{{\|<!--" *.md docs/`)
-- [ ] README badges have zero inner whitespace inside `<a><img></a>` (no stray blue underlines), Line 1 has uniform `shields.io` status/license/Sponsor/Buy Me a Coffee badges, and Line 2 has tech stack names with **no version numbers**
+- [ ] README badges have zero inner whitespace inside `<a><img></a>` (no stray blue underlines), follow the order of Step 3, and tech stack names have **no version numbers**
 - [ ] Hosted web apps expose `GET /api/health` (`200 ok`), real HTTP `404` (`not-found.tsx`), `error.tsx`, `/privacy`, `/terms`, `robots.txt` (AI crawlers allowed), `sitemap.xml`, `/llms.txt`, `/indexnow-key.txt`, a `1200×630` `og:image` from `opengraph-image.tsx`, dynamic portfolio footer (`© <year> | Tanish Poddar — crafted with ❤` + `♥ Sponsor` + `Buy Me a Coffee` + live `All Systems Functional`, exempt on Client Websites), and interactive `/api-docs` (or FastAPI `/docs`) when API routes exist
 - [ ] Every generated Markdown doc ends with the author footer (name, website, LinkedIn, GitHub, email)
 - [ ] `.coderabbit.yaml`, `.editorconfig`, `.github/CODEOWNERS`, `.github/FUNDING.yml` (non-client/non-private), `labeler.yml`, PR/issue templates, `renovate.json`, and workflows (`ci`, `codeql`, `dependency-review`, `secret-scan`, `labeler`, `release`, `seo-ping`, `renovate`, `dependency-auto-merge`, `maintenance-report`) are configured
 - [ ] CI + test + security checks pass locally (or failures reported honestly to the user)
-- [ ] After push: CI, CodeQL, and Secret Scan are green on GitHub, a manual run of "Maintenance report" succeeds, and the README Live stats badges render
+- [ ] After push: CI, CodeQL, and Secret Scan are green on GitHub, a manual run of "Maintenance report" succeeds, and the README badges render
 - [ ] All README links resolve (docs files, live URL)
 - [ ] `.env.example` present, `.gitignore` covers env files, no secrets in `git diff --cached`
 - [ ] Commits follow `guidelines/commit-style.md`, not pushed yet
 - [ ] `setup-github-repo.ps1`, `setup-vercel-project.ps1` (if Vercel), `setup-subdomain.ps1`, and `setup-search-indexing.ps1` output reported verbatim
-- [ ] List post-launch items for the user: launch kit copy + Tier-1 platform targets from `guidelines/launch-distribution.md` (when asked to *"launch this"*, draft the Launch Kit blocks and optionally pre-fill Tier-1 directories via browser handoff), research discovery steps for Research repos (Zenodo preprint and Google Scholar profile entry from §5; Software Heritage, Hugging Face, arXiv, JOSS from §6), Zenodo/GHCR release tag (`git tag v1.0.0 && git push origin v1.0.0`), CodeRabbit app install (if first repo), traction numbers, or code/UI/SEO/test gaps discovered in Step 1
+- [ ] Final pass (Step 7) done: demo video with a proper file name and every post linked on the website and in the README, docs match the code, SEO checked on every page, GitHub description, homepage, and topics up to date
+- [ ] List post-launch items for the user: launch kit copy + Tier-1 platform targets from `guidelines/launch-distribution.md` (when asked to *"launch this"*, draft the Launch Kit blocks and optionally pre-fill Tier-1 directories via browser handoff), research discovery steps for Research repos (Zenodo preprint and Google Scholar profile entry from §5; Software Heritage, Hugging Face from §6), Zenodo/GHCR release tag (`git tag v1.0.0 && git push origin v1.0.0`), CodeRabbit app install (if first repo), traction numbers, or code/UI/SEO/test gaps discovered in Step 1
 
 Report failures honestly with the exact error output. Don't mark a step done if it wasn't.
 

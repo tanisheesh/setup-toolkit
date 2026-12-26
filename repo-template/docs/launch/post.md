@@ -30,7 +30,7 @@ What I found:
 
 {{WHAT_WENT_WRONG_OR_SURPRISED_ME}}
 
-{{LIMITS, and "This is a preprint, not peer reviewed."}}
+{{LIMITS, and "This is a preprint." where it is one}}
 
 Demo: {{DEMO_LINK}}
 Paper: {{DOI_LINK}}

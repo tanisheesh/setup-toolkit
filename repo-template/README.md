@@ -18,13 +18,13 @@
   3. For BADGES:
      - ALWAYS keep <a href="..."><img ...></a> on ONE line with ZERO inner
        spaces/newlines so GitHub does not render stray blue underlines.
-     - Line 1: uniform shields.io status & metadata badges only
-       (CI, CodeQL, License, plus optional package/SDK badge if published).
-     - Line 2 (after <br>): core tech stack badges actually used in this repo.
-       NEVER include version numbers on tech badges (e.g. "Next.js", not "Next.js 16").
+     - One block without <br>, in this order: CI, CodeQL, tech stack, package or DOI badge,
+       License, Sponsor, Buy Me a Coffee, views.
+     - Tech stack badges: only what this repo really uses, NEVER with version numbers
+       (e.g. "Next.js", not "Next.js 16").
   4. Delete any section or link that doesn't apply (e.g. API Docs if no backend API,
-     Demo if no video yet, By the Numbers if no verified numbers, Traction if zero users,
-     Live stats on Private Product repos, Citation on non-research repos).
+     Demo if no video yet, Posts if nothing was posted, By the Numbers if no verified numbers,
+     Traction if zero users, Citation on non-research repos, the views badge on Private Product repos).
      NEVER include a Quick Start / local install guide here — keep that
      in docs/SETUP.md and end-user API/CLI guides in docs/USAGE.md.
   5. Keep the file crisp (~130-160 rendered lines max).
@@ -49,16 +49,10 @@
 </p>
 
 <p align="center">
-  <!-- LINE 1: Dynamic status & metadata (uniform shields.io, zero inner spaces inside <a>) -->
+  <!-- One block, in this order. Zero inner spaces inside <a>. -->
   <a href="https://github.com/tanisheesh/{{REPO_NAME}}/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/tanisheesh/{{REPO_NAME}}/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI" alt="CI"></a>
   <a href="https://github.com/tanisheesh/{{REPO_NAME}}/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/tanisheesh/{{REPO_NAME}}/codeql.yml?branch=main&style=flat-square&logo=github&logoColor=white&label=CodeQL" alt="CodeQL"></a>
-  <!-- Optional package/SDK badge if published (pkg.go.dev / PyPI / npm), or Zenodo DOI badge for research repos -->
-  <!-- <a href="https://doi.org/10.5281/zenodo.{{ZENODO_ID}}"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.{{ZENODO_ID}}-007EC6?style=flat-square" alt="DOI"></a> -->
-  <img src="https://img.shields.io/badge/License-GPL--3.0-{{BRAND_COLOR_NO_HASH}}?style=flat-square" alt="License">
-  <a href="https://github.com/sponsors/tanisheesh"><img src="https://img.shields.io/badge/Sponsor-GitHub_Sponsors-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white" alt="Sponsor"></a>
-  <a href="https://buymeacoffee.com/tanisheesh"><img src="https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
-  <br>
-  <!-- LINE 2: Core tech stack actually used (NO version numbers, delete what doesn't apply) -->
+  <!-- Tech stack actually used (NO version numbers, delete what doesn't apply) -->
   <img src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=next.js&logoColor=white" alt="Next.js">
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
@@ -77,6 +71,13 @@
   <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
   <img src="https://img.shields.io/badge/Claude_API-D97757?style=flat-square" alt="Claude API">
   <img src="https://img.shields.io/badge/Groq-F55036?style=flat-square" alt="Groq">
+  <!-- Optional package/SDK badge if published (pkg.go.dev / PyPI / npm), or Zenodo DOI badge for research repos -->
+  <!-- <a href="https://doi.org/10.5281/zenodo.{{ZENODO_ID}}"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.{{ZENODO_ID}}-007EC6?style=flat-square" alt="DOI"></a> -->
+  <img src="https://img.shields.io/badge/License-GPL--3.0-{{BRAND_COLOR_NO_HASH}}?style=flat-square" alt="License">
+  <a href="https://github.com/sponsors/tanisheesh"><img src="https://img.shields.io/badge/Sponsor-GitHub_Sponsors-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white" alt="Sponsor"></a>
+  <a href="https://buymeacoffee.com/tanisheesh"><img src="https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
+  <!-- komarev.com adds one each time the README is loaded and starts at 0. Delete on Private Product repos -->
+  <img src="https://komarev.com/ghpvc/?username=tanisheesh-{{REPO_NAME}}&style=flat-square&color=06b6d4&label=views" alt="Views">
 </p>
 
 ---
@@ -94,12 +95,32 @@ it like a product pitch, not a feature list.}}
 
 ## Demo
 
-<!-- Generated with `/brag` -> `brag-output/brag.mp4` (or terminal GIF).
-     Recommended: drag-and-drop `brag.mp4` into GitHub's editor to get a native
-     inline player URL (`https://github.com/user-attachments/assets/...`) without
-     bloating Git, or embed a compact `docs/assets/demo.mp4`. Delete if no demo yet. -->
+<!-- Made with `/brag` in the final pass (AGENTS.md, Step 7). Rename `brag.mp4` to
+     `{{REPO_NAME}}-demo.mp4` BEFORE uploading it anywhere: the name stays visible afterwards.
+     Recommended: drag-and-drop the renamed file into GitHub's editor to get a native inline
+     player URL (`https://github.com/user-attachments/assets/...`) without bloating Git, or
+     link the poster picture to the video on the website. Delete if no demo yet. -->
 
 {{VIDEO_OR_GIF_EMBED}}
+
+---
+
+## Posts about this project
+
+<!-- Filled in the final pass (AGENTS.md, Step 7). The links are in docs/launch/post.json.
+     Keep only the sites with a real post, delete the section if there is none. -->
+
+Find the blog post and the other posts about {{PROJECT_NAME}} here:
+
+<p align="center">
+  <a href="{{DEV_URL}}"><img src="https://img.shields.io/badge/DEV-0A0A0A?style=flat-square&logo=devdotto&logoColor=white" alt="DEV"></a>
+  <a href="{{LINKEDIN_URL}}"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square" alt="LinkedIn"></a>
+  <a href="{{X_URL}}"><img src="https://img.shields.io/badge/X-000000?style=flat-square&logo=x&logoColor=white" alt="X"></a>
+  <a href="{{THREADS_URL}}"><img src="https://img.shields.io/badge/Threads-000000?style=flat-square&logo=threads&logoColor=white" alt="Threads"></a>
+  <a href="{{BLUESKY_URL}}"><img src="https://img.shields.io/badge/Bluesky-0285FF?style=flat-square&logo=bluesky&logoColor=white" alt="Bluesky"></a>
+  <a href="{{MASTODON_URL}}"><img src="https://img.shields.io/badge/Mastodon-6364FF?style=flat-square&logo=mastodon&logoColor=white" alt="Mastodon"></a>
+  <a href="{{REDDIT_URL}}"><img src="https://img.shields.io/badge/Reddit-FF4500?style=flat-square&logo=reddit&logoColor=white" alt="Reddit"></a>
+</p>
 
 ---
 
@@ -125,19 +146,6 @@ it like a product pitch, not a feature list.}}
 | {{e.g. Rate limit}} | {{e.g. 30 req/min per user}} | {{e.g. `src/lib/ratelimit.ts`}} |
 | {{e.g. Automated test suite}} | {{e.g. 42 unit + 8 Playwright E2E + a11y checks}} | {{e.g. `tests/`}} |
 | {{e.g. Payload / token cap}} | {{e.g. 4,000 input / 1,500 output tokens max}} | {{e.g. `src/lib/ai.ts`}} |
-
----
-
-## Live stats
-
-<!-- Auto-updating, never hand-typed. The view counter (komarev.com) adds one each time the
-     README is loaded and starts at 0: no workflow, no token, no extra branch. Commits/month
-     comes from shields.io. Delete on Private Product repos. -->
-
-<p align="center">
-  <img src="https://komarev.com/ghpvc/?username=tanisheesh-{{REPO_NAME}}&style=flat-square&color=06b6d4&label=views" alt="Views">
-  <a href="https://github.com/tanisheesh/{{REPO_NAME}}/graphs/commit-activity"><img src="https://img.shields.io/github/commit-activity/m/tanisheesh/{{REPO_NAME}}?style=flat-square&label=commits&color=2563EB" alt="Commits per month"></a>
-</p>
 
 ---
 
@@ -194,8 +202,7 @@ it like a product pitch, not a feature list.}}
 
 <!-- Research / Academic repos only; delete on every other profile. Use the Zenodo concept DOI
      (it resolves to the latest version and cites all versions). GitHub's "Cite this repository"
-     button is generated from CITATION.cff automatically. Add the JOSS / arXiv entry here once
-     a paper is published. -->
+     button is generated from CITATION.cff automatically. -->
 
 If you use {{PROJECT_NAME}} in your research, please cite it:
 

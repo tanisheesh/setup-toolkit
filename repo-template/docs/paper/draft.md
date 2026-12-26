@@ -1,6 +1,6 @@
 # {{PAPER_TITLE}}
 
-**Tanish Poddar** · Draft, not peer reviewed. {{Where every number comes from, and the command that regenerates it.}}
+**Tanish Poddar** · Preprint. {{Where every number comes from, and the command that regenerates it.}}
 
 **Abstract.** {{Problem, method, main result with its numbers, and the main limit. 150 to 250 words.}}
 

@@ -20,7 +20,7 @@ const BIBTEX = `@misc{tanisheesh_{{REPO_NAME}}_paper,
   publisher = {Zenodo},
   doi       = {${PAPER.doi}},
   url       = {${DOI_URL}},
-  note      = {Preprint, not peer reviewed}
+  note      = {Preprint}
 }`;
 
 export const metadata: Metadata = {
@@ -67,8 +67,7 @@ export default function PaperPage() {
         {PAPER.title}
       </h1>
       <p className="mt-3">
-        Tanish Poddar · <time dateTime={PAPER.published}>{PAPER.published}</time> · Preprint, not
-        peer reviewed
+        Tanish Poddar · <time dateTime={PAPER.published}>{PAPER.published}</time> · Preprint
       </p>
       <p className="mt-3 flex flex-wrap gap-x-5">
         <a href={PAPER.pdf} className={LINK}>

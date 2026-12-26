@@ -133,7 +133,7 @@ def build(args: argparse.Namespace, meta: dict[str, Any], doi: str | None) -> Pa
     creator = meta["creators"][0]
     family, _, given = creator["name"].partition(", ")
     day = datetime.date.fromisoformat(args.date)
-    note = f"Preprint, not peer reviewed. Code and data: [{repo.removeprefix('https://')}]({repo})"
+    note = f"Preprint. Code and data: [{repo.removeprefix('https://')}]({repo})"
     if doi:
         note += f"\n\nDOI: [{doi}](https://doi.org/{doi})"
     values = {
