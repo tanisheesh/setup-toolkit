@@ -10,3 +10,6 @@
 site/
 
 # Tanish Poddar · tanisheesh.in · github.com/tanisheesh · hi@tanisheesh.in
+
+# Python
+__pycache__/
