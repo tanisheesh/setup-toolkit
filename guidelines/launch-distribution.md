@@ -152,7 +152,7 @@ Sites that take any topic, cost nothing, and publish at once, without an endorse
 | **Mastodon** | *Short* + AI note + picture | `publish-post.py` |
 | **Threads** | *Short* + one topic + picture | `publish-post.py`, through bundle.social |
 | **Reddit** | Title + *Long*, on the own profile (`reddit: u/tanisheesh`) | `publish-post.py`, through bundle.social |
-| **X** | *Short* + the first 2 hashtags + picture | User, by hand |
+| **X** | *Short* + the first 2 hashtags + picture. No room for them: they go into the first comment, `x-reply.txt` | User, by hand |
 
 | # | Step | Who |
 |---|---|---|
@@ -170,7 +170,7 @@ Sites that take any topic, cost nothing, and publish at once, without an endorse
 - Say one thing that went wrong or surprised you, and the limits.
 - Short plain sentences, no emoji bullets.
 - **Keywords:** write the words people search for (the full name of the method, the field, the main tool) into the text itself, in the first two lines where it reads naturally. LinkedIn matches the text more than the hashtags.
-- **Hashtags (`hashtags:`):** 3 to 5, from narrow to broad, in CamelCase, all about the subject. LinkedIn gets all of them at the end, X the first two if they fit in 280 characters, so put short ones first. No `#viral`, `#trending`, or tags of other subjects.
+- **Hashtags (`hashtags:`):** 3 to 5, from narrow to broad, in CamelCase, all about the subject. LinkedIn gets all of them at the end, X the first two. If they do not fit in 280 characters, `preview` writes them to `x-reply.txt`, to paste as the first comment under the post. No `#viral`, `#trending`, or tags of other subjects.
 - **Threads topic (`topic:`):** Threads has one topic per post instead of hashtags. Take a broad one that exists already, for example *Machine Learning*.
 - Set all of this **before** posting. LinkedIn can be edited later, X only with Premium, and Threads only shortly after posting.
 - A picture of a real result, never a generated illustration.

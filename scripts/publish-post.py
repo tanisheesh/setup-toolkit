@@ -79,9 +79,13 @@ class Post:
 
     @property
     def x(self) -> str:
-        """Up to two hashtags, as far as they fit. X counts every link as 23 characters."""
-        fits = [n for n in (2, 1) if len(LINK.sub("x" * 23, self.with_hashtags(self.short, n))) <= 280]
-        return self.with_hashtags(self.short, fits[0]) if fits else self.short
+        return self.short if self.x_reply else self.with_hashtags(self.short, 2)
+
+    @property
+    def x_reply(self) -> str:
+        """The two hashtags, when the post has no room for them. X counts every link as 23 characters."""
+        fits = len(LINK.sub("x" * 23, self.with_hashtags(self.short, 2))) <= 280
+        return "" if fits else self.with_hashtags("", 2)
 
     def with_hashtags(self, text: str, most: int) -> str:
         return "\n\n".join([text, " ".join(f"#{tag}" for tag in self.hashtags[:most])]).strip()
@@ -372,6 +376,9 @@ def preview(post: Post, folder: Path) -> None:
     if post.reddit:
         show[f"Reddit, {post.reddit}"] = f"{post.title}\n\n{post.long}"
     show["X (paste it yourself)"] = post.x + picture
+    (folder / "x-reply.txt").unlink(missing_ok=True)
+    if post.x_reply:
+        show["X-reply (paste it as the first comment under the X post)"] = post.x_reply
     for name, text in show.items():
         print(f"━━━ {name} ━━━\n{text}\n")
         file = "dev.md" if name == "DEV" else f"{name.split()[0].strip(',').lower()}.txt"
