@@ -129,7 +129,7 @@ A DOI makes the work **citable**, but nobody finds a project through its DOI. Re
 
 | # | Channel | When | What to do |
 |---|---|---|---|
-| 1 | **Software Heritage** | Every research repo (2 minutes) | Submit the repo URL at `archive.softwareheritage.org/save` ("Save code now"). This gives a permanent archive and a SWHID that pins the exact source code; cite it alongside the Zenodo DOI. |
+| 1 | **Software Heritage** | Every research repo (2 minutes) | Submit the repo URL at `archive.softwareheritage.org/save` ("Save code now"). With `SWH_TOKEN` in `.env`, an agent can do it: `POST https://archive.softwareheritage.org/api/1/origin/save/git/url/https://github.com/tanisheesh/<repo>/` with the header `Authorization: Bearer <token>`, after the last push of the final pass. This gives a permanent archive and a SWHID that pins the exact source code; cite it alongside the Zenodo DOI. |
 | 2 | **Zenodo preprint + ORCID + Scholar profile** | Every research repo with a write-up | The default route, free and same day. Follow "Paper as a Preprint" in §5. Crossref auto-update on ORCID covers later journal DOIs. |
 | 3 | **Hugging Face** | ML / CV / NLP / geospatial-ML repos | Publish trained models with a real model card and datasets with a dataset card, and a free **Space** (Gradio/Streamlit) as the try-it-in-10-seconds demo. If there is a paper, link the repo, models, and Space from its **Hugging Face Papers** page (Papers with Code now redirects there). |
 | 4 | **Google Scholar search** | After the preprint is on the site | Scholar indexes papers, not repos. `stack-templates/paper-page.tsx` has the `citation_*` tags it reads. The PDF must sit in the same folder as the page (`/paper` and `/paper.pdf`) and have searchable text and a "References" section. |

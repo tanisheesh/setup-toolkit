@@ -379,7 +379,7 @@ The last round before a project counts as done. Run it after the site, the relea
 | 4 | **Docs** | Compare `README.md`, `AGENTS.md`, `CHANGELOG.md`, `CITATION.cff`, and everything in `docs/` with the code as it is now. Fix old numbers, commands, routes, and links |
 | 5 | **SEO of the whole site** | Every page against `guidelines/seo-guidelines.md`: titles, descriptions, canonicals, `sitemap.xml`, `/llms.txt`, JSON-LD (Google Rich Results Test), and Lighthouse mobile |
 | 6 | **GitHub page** | Description, homepage, and topics again with `setup-github-repo.ps1 -SkipRepoSettings -SkipSecurity -SkipRuleset -SkipLabels -SkipSecrets`, and the About ⚙️ sidebar of Step 5 |
-| 7 | **Go live** | All checks pass, the user approves the push, then test the live site and run `setup-search-indexing.ps1` once more |
+| 7 | **Go live** | All checks pass, the user approves the push, then test the live site, run `setup-search-indexing.ps1` once more, and archive a research repo on Software Heritage |
 
 Skip only what the project does not have, and name it in the report. Only after this pass is the project done.
 
