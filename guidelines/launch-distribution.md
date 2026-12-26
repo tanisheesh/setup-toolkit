@@ -146,15 +146,17 @@ A DOI makes the work **citable**, but nobody finds a project through its DOI. Re
 
 ## 7. Common Post (Any Research Project, Free, Same Day)
 
-Five sites that take any topic, cost nothing, and publish at once, without an endorsement or an invite. One file, `docs/launch/post.md`, holds the text for all of them.
+Sites that take any topic, cost nothing, and publish at once, without an endorsement or an invite. One file, `docs/launch/post.md`, holds the text for all of them.
 
 | Site | Text | Who posts |
 |---|---|---|
-| **LinkedIn** | *Long* + picture | User, by hand |
+| **LinkedIn** | *Long* + picture | `publish-post.py`, through bundle.social |
 | **DEV** | *Article* (or *Long*) + AI note, with title and tags | `publish-post.py` |
 | **Bluesky** | *Short* + picture | `publish-post.py` |
 | **Mastodon** | *Short* + AI note + picture | `publish-post.py` |
-| **Threads** | *Short* + picture | User, by hand |
+| **Threads** | *Short* + picture | `publish-post.py`, through bundle.social |
+| **Reddit** | Title + *Long*, on the own profile (`reddit: u/tanisheesh`) | `publish-post.py`, through bundle.social |
+| **X** | *Short* + picture | User, by hand |
 
 | # | Step | Who |
 |---|---|---|
@@ -163,7 +165,7 @@ Five sites that take any topic, cost nothing, and publish at once, without an en
 | 3 | `publish-post.py preview` shows every text | Agent |
 | 4 | **Read the texts, change what does not sound like you, and approve them** | User |
 | 5 | `publish-post.py post --confirm <CODE>` | Agent, only after step 4 |
-| 6 | Paste the LinkedIn and Threads texts | User |
+| 6 | Paste the X text | User |
 
 **Writing rules (no AI slop):**
 - Open with the problem or the finding, never with "Excited to share" or "I'm thrilled".
@@ -174,8 +176,9 @@ Five sites that take any topic, cost nothing, and publish at once, without an en
 - Say **preprint** where it is one.
 - The AI note goes only to DEV and Mastodon, where the rules ask for it (`ai:` in the post file). Without a note, skip these two. The paper always keeps its "Use of AI" section.
 - One post per project and site. Do not repost the same text.
+- `reddit: r/<name>` works too, but only after reading the rules of that community. Many remove self-promotion or AI-written text, and some ban for it. Empty leaves Reddit out.
 
-**Not in the common set (checked in December 2026):** X (a post with a link costs $0.20 through the API, by hand it is free), Hashnode (its API needs a paid plan), Medium (no new API tokens), Reddit and Hacker News (rules differ per community, and Hacker News does not want generated text). Ready-made posting tools on Apify ask for the account password, cookies, or a login token. Do not use them.
+**Not in the common set (checked in December 2026):** X (a post with a link costs $0.20 through the API, by hand it is free), Hashnode (its API needs a paid plan), Medium (no new API tokens), Hacker News (does not want generated text). Ready-made posting tools that ask for the account password, cookies, or a login token are off limits. bundle.social uses the sites' own login, and its access can be removed in the settings of each site.
 
 ---
 

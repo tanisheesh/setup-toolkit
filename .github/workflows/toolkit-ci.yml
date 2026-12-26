@@ -106,7 +106,7 @@ jobs:
           sed -e 's/^tags:.*/tags: python/' -e 's/^image:.*/image:/' -e 's/{{[^}]*LINK}}/https:\/\/example.com/g' \
             -e 's/{{[^}]*}}/Sample text./g' repo-template/docs/launch/post.md > "$sample/docs/launch/post.md"
           cd "$sample"
-          uv run "$toolkit/scripts/publish-post.py" preview | grep -q 'post --confirm'
+          uv run "$toolkit/scripts/publish-post.py" preview | grep 'post --confirm'
 
       - name: Verify no leaked secrets or broken doc footers
         run: |

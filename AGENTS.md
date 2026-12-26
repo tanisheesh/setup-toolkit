@@ -89,7 +89,7 @@
       setup-subdomain.ps1                 ← adds <sub>.tanisheesh.in on Vercel/Render/Railway/GitHub Pages/Custom + GoDaddy CNAME
       setup-search-indexing.ps1           ← GoDaddy DNS TXT verify + IndexNow, Bing & Google Search Console sitemap submit
       publish-paper.py                    ← docs/paper/draft.md → PDF → Zenodo preprint with its own DOI (needs only uv)
-      publish-post.py                     ← docs/launch/post.md → DEV, Bluesky, Mastodon + text for LinkedIn and Threads (needs only uv)
+      publish-post.py                     ← docs/launch/post.md → DEV, Bluesky, Mastodon, LinkedIn, Threads, Reddit (needs only uv)
     .env                                  ← real API tokens. SECRET, gitignored (see Safety rules)
     .env.example                          ← key names only
   <repo>/                                 ← the repo you are setting up
@@ -354,7 +354,7 @@ uv run "<TOOLKIT>\scripts\publish-paper.py" publish --confirm "<DOI>"
 
 **`publish` is public and permanent.** Give the user the PDF after `draft` and run `publish` only after they have read it and said yes to that DOI. Commit `docs/paper/zenodo.json` (record id and DOI, no secret), so that the next run adds a version instead of a second record.
 
-### Post → DEV, Bluesky, Mastodon, LinkedIn, Threads (only when the user asks to post)
+### Post → DEV, Bluesky, Mastodon, LinkedIn, Threads, Reddit (only when the user asks to post)
 
 The sites, the writing rules and the order are in `guidelines/launch-distribution.md` §7. Run the script inside `<repo>`:
 
@@ -365,7 +365,7 @@ uv run "<TOOLKIT>\scripts\publish-post.py" preview      # shows every text, no n
 uv run "<TOOLKIT>\scripts\publish-post.py" post --confirm "<CODE>"
 ```
 
-**`post` is public at once.** Show the user the whole output of `preview` and run `post` only after they have read it and said yes. LinkedIn and Threads are posted by the user. Commit `docs/launch/post.json` (links of the sent posts, no secret), so that nothing is posted twice.
+**`post` is public at once.** Show the user the whole output of `preview` and run `post` only after they have read it and said yes. X is posted by the user. Commit `docs/launch/post.json` (links of the sent posts, no secret), so that nothing is posted twice.
 
 ## Step 7 — Verify and report
 

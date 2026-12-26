@@ -4,6 +4,7 @@ tags: {{UP_TO_FOUR_DEV_TAGS, letters and digits only}}
 image: {{PATH_OF_A_REAL_RESULT_PICTURE, PNG or JPEG under 1 MB, or leave empty}}
 alt: {{WHAT_THE_PICTURE_SHOWS}}
 cover:
+reddit: u/tanisheesh
 ai: {{NOTE_FOR_DEV_AND_MASTODON on how AI helped, 'none' if it did not, empty to skip both sites}}
 ---
 

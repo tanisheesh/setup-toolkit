@@ -1,13 +1,13 @@
 # ╔══════════════════════════════════════════════════════════════════════╗
 # ║  TANISH'S SETUP TOOLKIT · tanisheesh.in                              ║
-# ║  One post file → DEV, Bluesky and Mastodon, text for the rest.       ║
+# ║  One post file → DEV, Bluesky, Mastodon, LinkedIn, Threads, Reddit.  ║
 # ╚══════════════════════════════════════════════════════════════════════╝
 #
 # /// script
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Post a finished project to DEV, Bluesky and Mastodon through their official APIs.
+"""Post a finished project to DEV, Bluesky, Mastodon, LinkedIn, Threads and Reddit.
 
 Run it inside the target repo. Only uv is needed:
 
@@ -15,7 +15,8 @@ Run it inside the target repo. Only uv is needed:
   uv run <TOOLKIT>/scripts/publish-post.py post --confirm <CODE>  # public at once
 
 `preview` prints the code. It changes with every edit, so only the text that was read can go out.
-LinkedIn and Threads are posted by hand: `preview` prints their text, ready to paste.
+The first three have a free API of their own. The other three go through bundle.social, whose free
+plan allows 20 posts a month. X is posted by hand: its API charges for every post with a link.
 The script never writes text itself.
 """
 
@@ -39,10 +40,14 @@ from typing import Any
 
 DEVTO = os.environ.get("DEVTO_URL", "https://dev.to").rstrip("/")
 BLUESKY = os.environ.get("BLUESKY_URL", "https://bsky.social").rstrip("/")
+BUNDLE = os.environ.get("BUNDLE_SOCIAL_URL", "https://api.bundle.social").rstrip("/") + "/api/v1"
 KEYS = {
     "devto": ["DEVTO_API_KEY"],
     "bluesky": ["BLUESKY_HANDLE", "BLUESKY_APP_PASSWORD"],
     "mastodon": ["MASTODON_URL", "MASTODON_ACCESS_TOKEN"],
+    "linkedin": ["BUNDLE_SOCIAL_API_KEY"],
+    "threads": ["BUNDLE_SOCIAL_API_KEY"],
+    "reddit": ["BUNDLE_SOCIAL_API_KEY"],
 }
 # Their rules ask for a note when AI helped. The other sites have no such rule for text.
 NEEDS_AI_NOTE = {"devto", "mastodon"}
@@ -61,6 +66,7 @@ class Post:
     image: Path | None
     alt: str
     cover: str
+    reddit: str
 
     @property
     def short_with_note(self) -> str:
@@ -76,7 +82,7 @@ class Post:
     @property
     def code(self) -> str:
         """Changes with any edit of the text, the settings or the picture."""
-        parts = [self.title, *self.tags, self.short, self.long, self.article, self.ai, self.alt, self.cover]
+        parts = [self.title, *self.tags, self.short, self.long, self.article, self.ai, self.alt, self.cover, self.reddit]
         digest = hashlib.sha256("\0".join(parts).encode())
         if self.image:
             digest.update(self.image.read_bytes())
@@ -114,6 +120,7 @@ def read_post(path: Path) -> Post:
         image=image,
         alt=meta.get("alt", ""),
         cover=meta.get("cover", ""),
+        reddit=meta.get("reddit", ""),
     )
     problems = check(post)
     if problems:
@@ -122,16 +129,20 @@ def read_post(path: Path) -> Post:
 
 
 def check(post: Post) -> list[str]:
-    mastodon = len(LINK.sub("x" * 23, post.short_with_note))  # Mastodon counts every link as 23
+    mastodon = len(LINK.sub("x" * 23, post.short_with_note))  # Mastodon and X count every link as 23
+    x = len(LINK.sub("x" * 23, post.short))
     rules = [
         (not post.title, "'title' is empty"),
         (not post.short or not post.long, "the sections '## Short' and '## Long' are both needed"),
         (len(post.short) > 300, f"Short has {len(post.short)} characters, Bluesky allows 300"),
         (mastodon > 500, f"Short plus the AI note has {mastodon} characters, Mastodon allows 500"),
+        (x > 280, f"Short has {x} characters with short links, X allows 280"),
         (len(post.long) > 3000, f"Long has {len(post.long)} characters, LinkedIn allows 3000"),
         (not LINK.search(post.short) or not LINK.search(post.long), "Short and Long both need a link"),
         (bool(re.search(r"\*\*|\]\(|^#", post.long, re.MULTILINE)), "Long must be plain text, LinkedIn shows Markdown as it is"),
         (len(post.tags) > 4, "DEV allows 4 tags"),
+        (len(post.title) > 300, "the title is over 300 characters, the limit of Reddit"),
+        (bool(post.reddit) and not re.fullmatch(r"[ur]/[\w-]+", post.reddit), "'reddit' has to look like u/name or r/name"),
         (any(not tag.isalnum() for tag in post.tags), "DEV tags have only letters and digits"),
     ]
     if post.image:
@@ -140,6 +151,7 @@ def check(post: Post) -> list[str]:
             (post.image.suffix.lower() not in IMAGE_TYPES, "the picture has to be a PNG or JPEG"),
             (post.image.exists() and post.image.stat().st_size > 1_000_000, "the picture is over 1 MB, too big for Bluesky"),
             (not post.alt, "'alt' is empty. Describe the picture for people who cannot see it"),
+            (len(post.alt) > 200, f"'alt' has {len(post.alt)} characters, Threads allows 200"),
         ]
     return [message for broken, message in rules if broken]
 
@@ -219,17 +231,22 @@ def post_mastodon(post: Post) -> str:
     return str(request("POST", f"{base}/api/v1/statuses", status, auth | {"Idempotency-Key": post.code})["url"])
 
 
-def upload_mastodon(base: str, auth: dict[str, str], image: Path, alt: str) -> str:
+def upload(url: str, auth: dict[str, str], field: tuple[str, str], image: Path) -> Any:
+    """Send one text field and the picture as a form."""
     mark = uuid.uuid4().hex
     kind = IMAGE_TYPES[image.suffix.lower()]
     body = (
-        f'--{mark}\r\nContent-Disposition: form-data; name="description"\r\n\r\n{alt}\r\n'
+        f'--{mark}\r\nContent-Disposition: form-data; name="{field[0]}"\r\n\r\n{field[1]}\r\n'
         f'--{mark}\r\nContent-Disposition: form-data; name="file"; filename="image{image.suffix.lower()}"\r\n'
         f"Content-Type: {kind}\r\n\r\n"
     ).encode()
     body += image.read_bytes() + f"\r\n--{mark}--\r\n".encode()
     form = {"Content-Type": f"multipart/form-data; boundary={mark}"}
-    media = request("POST", f"{base}/api/v2/media", body, auth | form)
+    return request("POST", url, body, auth | form)
+
+
+def upload_mastodon(base: str, auth: dict[str, str], image: Path, alt: str) -> str:
+    media = upload(f"{base}/api/v2/media", auth, ("description", alt), image)
     for _ in range(15):  # the server may still be working on the picture
         if media.get("url"):
             return str(media["id"])
@@ -238,7 +255,72 @@ def upload_mastodon(base: str, auth: dict[str, str], image: Path, alt: str) -> s
     raise RuntimeError("the picture was not ready after 30 seconds. Nothing was posted")
 
 
-SEND: dict[str, Callable[[Post], str]] = {"devto": post_devto, "bluesky": post_bluesky, "mastodon": post_mastodon}
+def post_bundle(site: str, post: Post, text: dict[str, str], picture: bool = True) -> str:
+    """LinkedIn, Threads and Reddit through bundle.social."""
+    auth = {"x-api-key": os.environ["BUNDLE_SOCIAL_API_KEY"].strip()}
+    # The key is the same on every try, so a second run picks up the first post instead of making another.
+    reference = f"{post.code}-{site.lower()}"
+    found = find_bundle(reference, auth)
+    if found and found["status"] == "ERROR":
+        found = request("POST", f"{BUNDLE}/post/{found['id']}/retry", {}, auth)
+    if not found:
+        team = bundle_team(site, auth)
+        data: dict[str, Any] = dict(text)
+        if picture and post.image:
+            media = upload(f"{BUNDLE}/upload/", auth, ("teamId", team), post.image)["id"]
+            data |= {"uploadIds": [media], "mediaItems": [{"uploadId": media, "altText": post.alt}]}
+        body = {
+            "teamId": team,
+            "title": post.title,
+            "referenceKey": reference,
+            "postDate": datetime.datetime.now(datetime.UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+            "status": "SCHEDULED",
+            "socialAccountTypes": [site],
+            "data": {site: data},
+        }
+        found = request("POST", f"{BUNDLE}/post/", body, auth)
+    for _ in range(45):
+        state = request("GET", f"{BUNDLE}/post/{found['id']}", None, auth)
+        if state["status"] == "POSTED":
+            return str(((state.get("externalData") or {}).get(site) or {}).get("permalink") or "posted, no link given")
+        if state["status"] == "ERROR":
+            raise RuntimeError((state.get("errors") or {}).get(site) or state.get("error") or "no reason given")
+        time.sleep(4)
+    raise RuntimeError("still not published after 3 minutes. Run the same command again to look once more")
+
+
+def find_bundle(reference: str, auth: dict[str, str]) -> Any:
+    try:
+        return request("GET", f"{BUNDLE}/post/reference-key/{reference}", None, auth)
+    except RuntimeError as error:
+        if str(error).startswith("HTTP 404"):
+            return None
+        raise
+
+
+def bundle_team(site: str, auth: dict[str, str]) -> str:
+    for team in request("GET", f"{BUNDLE}/team", None, auth)["items"]:
+        for account in team.get("socialAccounts", []):
+            if account["type"] == site and not account.get("deletedAt"):
+                if site == "LINKEDIN" and not str(account["externalId"]).startswith("urn:li:person:"):
+                    raise RuntimeError("bundle.social is set to a company page. Choose the personal profile there")
+                return str(team["id"])
+    raise RuntimeError(f"no {site.title()} account is connected at bundle.social")
+
+
+def post_reddit(post: Post) -> str:
+    # A text post: Reddit shows either a picture or a body with links, and the links matter more.
+    return post_bundle("REDDIT", post, {"sr": post.reddit, "text": post.title, "description": post.long}, picture=False)
+
+
+SEND: dict[str, Callable[[Post], str]] = {
+    "devto": post_devto,
+    "bluesky": post_bluesky,
+    "mastodon": post_mastodon,
+    "linkedin": lambda post: post_bundle("LINKEDIN", post, {"text": post.long}),
+    "threads": lambda post: post_bundle("THREADS", post, {"text": post.short}),
+    "reddit": post_reddit,
+}
 
 
 def preview(post: Post) -> None:
@@ -247,14 +329,17 @@ def preview(post: Post) -> None:
         "DEV": f"{post.title}\n[tags: {', '.join(post.tags) or 'none'}]\n\n{post.article_with_note}",
         "Bluesky": post.short + picture,
         "Mastodon": post.short_with_note + picture,
-        "LinkedIn (paste it yourself)": post.long + picture,
-        "Threads (paste it yourself)": post.short + picture,
+        "LinkedIn": post.long + picture,
+        "Threads": post.short + picture,
     }
+    if post.reddit:
+        show[f"Reddit, {post.reddit}"] = f"{post.title}\n\n{post.long}"
+    show["X (paste it yourself)"] = post.short + picture
     for name, text in show.items():
         print(f"━━━ {name} ━━━\n{text}\n")
     if not post.ai:
         print("'ai' is empty, so DEV and Mastodon are left out: their rules ask for a note when AI helped.")
-        print("Fill it in, or write 'none' if no AI was used. Otherwise post with --to bluesky.\n")
+        print("Fill it in, or write 'none' if no AI was used. Otherwise choose the other sites with --to.\n")
     print("Nothing is public yet. The author reads the texts above, then run:")
     print(f"  post --confirm {post.code}")
 
@@ -266,6 +351,9 @@ def send(post: Post, targets: list[str], confirm: str, state_path: Path) -> None
     for name in [name for name in targets if name in state]:
         print(f"{name}: already posted, {state[name]}")
     targets = [name for name in targets if name not in state]
+    if "reddit" in targets and not post.reddit:
+        print("reddit: left out, 'reddit' is empty in the post file")
+        targets.remove("reddit")
     # Check every key before the first post, so that a missing one does not leave half a launch.
     missing = [key for name in targets for key in KEYS[name] if not os.environ.get(key, "").strip()]
     if missing:
@@ -293,7 +381,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["preview", "post"])
     parser.add_argument("--file", type=Path, default=Path("docs/launch/post.md"), help="links of sent posts go to the same name with .json")
-    parser.add_argument("--to", default="devto,bluesky,mastodon", help="sites to post to, separated by commas")
+    parser.add_argument("--to", default=",".join(SEND), help="sites to post to, separated by commas")
     parser.add_argument("--confirm", default="", metavar="CODE")
     args = parser.parse_args()
     targets = [name.strip() for name in args.to.split(",")]
