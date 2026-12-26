@@ -44,6 +44,8 @@ KEYS = {
     "bluesky": ["BLUESKY_HANDLE", "BLUESKY_APP_PASSWORD"],
     "mastodon": ["MASTODON_URL", "MASTODON_ACCESS_TOKEN"],
 }
+# Their rules ask for a note when AI helped. The other sites have no such rule for text.
+NEEDS_AI_NOTE = {"devto", "mastodon"}
 LINK = re.compile(r"https?://[^\s<>]*[^\s<>.,;:!?)]")
 IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 
@@ -62,15 +64,14 @@ class Post:
 
     @property
     def short_with_note(self) -> str:
-        return f"{self.short}\n\n{self.ai}"
-
-    @property
-    def long_with_note(self) -> str:
-        return f"{self.long}\n\n{self.ai}"
+        return self.with_note(self.short)
 
     @property
     def article_with_note(self) -> str:
-        return f"{self.article}\n\n{self.ai}"
+        return self.with_note(self.article)
+
+    def with_note(self, text: str) -> str:
+        return text if self.ai in {"", "none"} else f"{text}\n\n{self.ai}"
 
     @property
     def code(self) -> str:
@@ -125,11 +126,9 @@ def check(post: Post) -> list[str]:
     rules = [
         (not post.title, "'title' is empty"),
         (not post.short or not post.long, "the sections '## Short' and '## Long' are both needed"),
-        (not post.ai, "'ai' is empty. Say honestly how AI was used, or that it was not"),
         (len(post.short) > 300, f"Short has {len(post.short)} characters, Bluesky allows 300"),
         (mastodon > 500, f"Short plus the AI note has {mastodon} characters, Mastodon allows 500"),
-        (len(post.short_with_note) > 500, "Short plus the AI note is over 500 characters, the limit of Threads"),
-        (len(post.long_with_note) > 3000, "Long plus the AI note is over 3000 characters, the limit of LinkedIn"),
+        (len(post.long) > 3000, f"Long has {len(post.long)} characters, LinkedIn allows 3000"),
         (not LINK.search(post.short) or not LINK.search(post.long), "Short and Long both need a link"),
         (bool(re.search(r"\*\*|\]\(|^#", post.long, re.MULTILINE)), "Long must be plain text, LinkedIn shows Markdown as it is"),
         (len(post.tags) > 4, "DEV allows 4 tags"),
@@ -248,11 +247,14 @@ def preview(post: Post) -> None:
         "DEV": f"{post.title}\n[tags: {', '.join(post.tags) or 'none'}]\n\n{post.article_with_note}",
         "Bluesky": post.short + picture,
         "Mastodon": post.short_with_note + picture,
-        "LinkedIn (paste it yourself)": post.long_with_note + picture,
-        "Threads (paste it yourself)": post.short_with_note + picture,
+        "LinkedIn (paste it yourself)": post.long + picture,
+        "Threads (paste it yourself)": post.short + picture,
     }
     for name, text in show.items():
         print(f"━━━ {name} ━━━\n{text}\n")
+    if not post.ai:
+        print("'ai' is empty, so DEV and Mastodon are left out: their rules ask for a note when AI helped.")
+        print("Fill it in, or write 'none' if no AI was used. Otherwise post with --to bluesky.\n")
     print("Nothing is public yet. The author reads the texts above, then run:")
     print(f"  post --confirm {post.code}")
 
@@ -270,6 +272,9 @@ def send(post: Post, targets: list[str], confirm: str, state_path: Path) -> None
         fail(f"not set: {', '.join(missing)}. Load <TOOLKIT>/.env in the same command, or choose sites with --to")
     if "bluesky" in targets and not re.fullmatch(r"\w{4}(-\w{4}){3}", os.environ["BLUESKY_APP_PASSWORD"].strip()):
         fail("BLUESKY_APP_PASSWORD is not an app password (xxxx-xxxx-xxxx-xxxx). Never use the account password")
+    unnamed = NEEDS_AI_NOTE & set(targets) if not post.ai else set()
+    if unnamed:
+        fail(f"'ai' is empty, but the rules of {', '.join(sorted(unnamed))} ask how AI was used. Fill it in or use --to")
     failed = False
     for name in targets:
         try:

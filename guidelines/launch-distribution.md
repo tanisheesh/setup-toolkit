@@ -151,10 +151,10 @@ Five sites that take any topic, cost nothing, and publish at once, without an en
 | Site | Text | Who posts |
 |---|---|---|
 | **LinkedIn** | *Long* + picture | User, by hand |
-| **DEV** | *Article* (or *Long*) with title and tags | `publish-post.py` |
+| **DEV** | *Article* (or *Long*) + AI note, with title and tags | `publish-post.py` |
 | **Bluesky** | *Short* + picture | `publish-post.py` |
 | **Mastodon** | *Short* + AI note + picture | `publish-post.py` |
-| **Threads** | *Short* + AI note + picture | User, by hand |
+| **Threads** | *Short* + picture | User, by hand |
 
 | # | Step | Who |
 |---|---|---|
@@ -171,7 +171,8 @@ Five sites that take any topic, cost nothing, and publish at once, without an en
 - Say one thing that went wrong or surprised you, and the limits.
 - Short plain sentences, no wall of hashtags, no emoji bullets.
 - A picture of a real result, never a generated illustration.
-- Say **preprint** where it is one, and keep the honest AI note. DEV and mastodon.social require it.
+- Say **preprint** where it is one.
+- The AI note goes only to DEV and Mastodon, where the rules ask for it (`ai:` in the post file). Without a note, skip these two. The paper always keeps its "Use of AI" section.
 - One post per project and site. Do not repost the same text.
 
 **Not in the common set (checked in December 2026):** X (a post with a link costs $0.20 through the API, by hand it is free), Hashnode (its API needs a paid plan), Medium (no new API tokens), Reddit and Hacker News (rules differ per community, and Hacker News does not want generated text). Ready-made posting tools on Apify ask for the account password, cookies, or a login token. Do not use them.
