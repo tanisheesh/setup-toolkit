@@ -84,6 +84,19 @@ jobs:
               throw "PowerShell validation failed with $($errors.Count) error(s)."
           }
 
+      - name: Build a sample paper with publish-paper.py
+        run: |
+          set -euo pipefail
+          pip install -q uv
+          toolkit="$PWD"
+          sample="$(mktemp -d)"
+          mkdir -p "$sample/docs/paper"
+          sed 's/{{REPO_NAME}}/sample/g' repo-template/.zenodo.json > "$sample/.zenodo.json"
+          sed 's/{{[^}]*}}/Sample text./g' repo-template/docs/paper/draft.md > "$sample/docs/paper/draft.md"
+          cd "$sample"
+          uv run "$toolkit/scripts/publish-paper.py" build
+          head -c 5 docs/paper/paper.pdf | grep -q '%PDF-'
+
       - name: Verify no leaked secrets or broken doc footers
         run: |
           set -euo pipefail

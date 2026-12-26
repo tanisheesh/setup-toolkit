@@ -83,6 +83,7 @@ jobs:
               "](scripts/setup-vercel-project.ps1)": "](scripts.md#setup-vercel-projectps1)",
               "](scripts/setup-subdomain.ps1)": "](scripts.md#setup-subdomainps1)",
               "](scripts/setup-search-indexing.ps1)": "](scripts.md#setup-search-indexingps1)",
+              "](scripts/publish-paper.py)": "](scripts.md#publish-paperpy)",
               "](.env.example)": "](scripts.md#environment-variables-envexample)",
               'href="AGENTS.md"': 'href="playbook/"',
               'href="guidelines/dev-guidelines.md"': 'href="guidelines/dev-guidelines/"',
@@ -157,7 +158,7 @@ jobs:
           scripts_lines = [
               "# Automation Scripts & Environment Setup",
               "",
-              "PowerShell automation scripts in `scripts/` configure GitHub repos, Vercel projects, GoDaddy subdomains, and search engine indexing in one pass.",
+              "Scripts in `scripts/` configure GitHub repos, Vercel projects, GoDaddy subdomains, and search engine indexing, and publish papers as Zenodo preprints.",
               "",
               "## Environment Variables (`.env.example`)",
               "",
@@ -168,7 +169,7 @@ jobs:
               "```",
               "",
           ]
-          for p in sorted((root / "scripts").glob("*.ps1")):
+          for p in sorted([*(root / "scripts").glob("*.ps1"), *(root / "scripts").glob("*.py")]):
               gh_url = f"https://github.com/tanisheesh/setup-toolkit/blob/main/scripts/{p.name}"
               header_lines = []
               for line in p.read_text(encoding="utf-8").splitlines():
@@ -181,7 +182,7 @@ jobs:
                   "",
                   f"[View full script on GitHub]({gh_url})",
                   "",
-                  "```powershell",
+                  "```python" if p.suffix == ".py" else "```powershell",
                   "\n".join(header_lines).rstrip(),
                   "```",
                   "",
@@ -272,10 +273,10 @@ jobs:
           - [Security Guidelines](https://setup-toolkit.tanisheesh.in/guidelines/security-guidelines/): Boundary validation, auth/IDOR, HMAC webhooks, SSRF, and LLM safety.
           - [Testing Pyramid](https://setup-toolkit.tanisheesh.in/guidelines/testing-guidelines/): Unit, integration, E2E Playwright, and static security verification.
           - [SEO & AI Search](https://setup-toolkit.tanisheesh.in/guidelines/seo-guidelines/): Crawlability, sitemaps, AI crawlers, JSON-LD, and Search Console/IndexNow.
-          - [Launch & Distribution](https://setup-toolkit.tanisheesh.in/guidelines/launch-distribution/): ROI-ranked OSS launch playbook, GHCR Docker, and Zenodo DOI archiving.
+          - [Launch & Distribution](https://setup-toolkit.tanisheesh.in/guidelines/launch-distribution/): ROI-ranked OSS launch playbook, GHCR Docker, Zenodo DOI archiving, and free preprints.
           - [Repo Mirror Templates](https://setup-toolkit.tanisheesh.in/starters/repo-template/): 1:1 mirror files for target repositories.
           - [Drop-In Stack Templates](https://setup-toolkit.tanisheesh.in/starters/stack-templates/): Copy-ready Next.js, Playwright, Vercel, and Render starters.
-          - [Automation Scripts](https://setup-toolkit.tanisheesh.in/scripts/): PowerShell scripts for GitHub, Vercel, GoDaddy DNS, and search indexing.
+          - [Automation Scripts](https://setup-toolkit.tanisheesh.in/scripts/): Scripts for GitHub, Vercel, GoDaddy DNS, search indexing, and Zenodo preprints.
 
           ## Source & Author
 

@@ -95,7 +95,33 @@ When asked to **prepare a Launch Kit** (or *"launch this product"*) on any repo,
 2. `setup-github-repo.ps1` syncs `ZENODO_TOKEN` automatically — zero manual Zenodo UI toggles required.
 3. Push a release tag (`git tag v1.0.0 && git push origin v1.0.0`) → `release.yml` automatically archives the release tarball via Zenodo REST API, reuses the same concept record on new versions, mints a permanent **DOI**, and appends it to the GitHub Release notes.
    If the upload to Zenodo fails (it can be slow), finish the newest release with `gh workflow run release.yml -f tag=v1.0.0`. It continues the unfinished draft and never mints a second DOI for a version that is already published.
-4. Add the minted DOI badge to `README.md` Line 1 and link it on **ORCID** (`https://orcid.org/0009-0008-3809-4192`) and **Google Scholar**.
+4. Add the minted DOI badge to `README.md` Line 1. ORCID picks up the DOI by itself once auto-update is on (see below).
+
+### Paper as a Preprint (Free, Same Day, No Endorsement)
+
+The default route for every project with a real write-up. It costs nothing, takes any topic, and needs no endorsement, institutional email, or review. The paper gets **its own** Zenodo record and DOI, apart from the software record of `release.yml`.
+
+**Once per account (the user does this):**
+- **ORCID auto-update:** sign in with ORCID at `profiles.datacite.org`, open *Settings*, and choose *Get ORCID Token*. It only covers DOIs registered afterwards. Add older ones by hand through DataCite Commons.
+- **Google Scholar profile:** create it and make it public.
+
+**For every paper:**
+
+| # | Step | Who |
+|---|---|---|
+| 1 | Write `docs/paper/draft.md` from `repo-template/docs/paper/draft.md`: real results only, limits, an honest **Use of AI** section, complete references | Agent |
+| 2 | `publish-paper.py build` makes the PDF, `publish-paper.py draft` reserves the DOI and uploads a private draft | Agent |
+| 3 | **Read the whole PDF and approve it.** Never skip this | User |
+| 4 | `publish-paper.py publish --confirm <DOI>` | Agent, only after step 3 |
+| 5 | Site page from `stack-templates/paper-page.tsx` at `/paper`, with the PDF at `/paper.pdf`. Add it to `sitemap.ts` and `llms.txt` | Agent |
+| 6 | DOI in the README Citation section and in `CITATION.cff` (`preferred-citation`) | Agent |
+| 7 | Google Scholar profile → **+** → *Add article manually* | User |
+
+**Rules:**
+- A published DOI is **permanent**. A mistake is fixed with a new version (`draft` again), and the old one stays online.
+- Say **preprint**, never "published paper" or "peer-reviewed", in the README, on the site, and on a CV.
+- A manual Scholar entry shows on the profile at once. Scholar search indexes the paper by itself, within weeks and without a guarantee.
+- Never pay for a journal that promises quick acceptance.
 
 ---
 
@@ -106,11 +132,11 @@ A DOI makes the work **citable**, but nobody finds a project through its DOI. Re
 | # | Channel | When | What to do |
 |---|---|---|---|
 | 1 | **Software Heritage** | Every research repo (2 minutes) | Submit the repo URL at `archive.softwareheritage.org/save` ("Save code now"). This gives a permanent archive and a SWHID that pins the exact source code; cite it alongside the Zenodo DOI. |
-| 2 | **ORCID auto-update** | Once, on the ORCID account | Turn on DataCite (Zenodo DOIs) and Crossref (journal/JOSS DOIs) auto-update, so every new DOI appears on `orcid.org/0009-0008-3809-4192` without manual entry. |
+| 2 | **Zenodo preprint + ORCID + Scholar profile** | Every research repo with a write-up | The default route, free and same day. Follow "Paper as a Preprint" in §5. Crossref auto-update on ORCID covers later journal/JOSS DOIs. |
 | 3 | **Hugging Face** | ML / CV / NLP / geospatial-ML repos | Publish trained models with a real model card and datasets with a dataset card, and a free **Space** (Gradio/Streamlit) as the try-it-in-10-seconds demo. If there is a paper, link the repo, models, and Space from its **Hugging Face Papers** page (Papers with Code now redirects there). |
-| 4 | **arXiv preprint** | Only when there is a real write-up: method, experiments, results | Submit to the matching category (`cs.LG`, `cs.CV`, `eess.IV`, `physics.ao-ph`...). First-time submitters may need an endorsement for the category. Put the GitHub URL in the abstract and add an arXiv badge to README Line 1. |
-| 5 | **JOSS (Journal of Open Source Software)** | Research software with substantial scholarly effort, docs, tests, and an OSI license (GPL-3.0 qualifies) | Free, open peer review on GitHub. Write `paper.md` + `paper.bib` following the current JOSS paper template, and submit at `joss.theoj.org`. On acceptance JOSS asks for an archive DOI of the reviewed version, which `release.yml` already mints on Zenodo. The paper gets a Crossref DOI and shows up in Google Scholar. **Highest-value step for research credibility.** |
-| 6 | **Google Scholar profile** | After the first arXiv/JOSS paper exists | Scholar indexes papers, not repos. Create the profile, add the papers, and link the repo from each paper. If a project site hosts a paper PDF, add Highwire `citation_*` meta tags (`citation_title`, `citation_author`, `citation_publication_date`, `citation_pdf_url`) to that page. |
+| 4 | **arXiv preprint** | Only when there is a real write-up: method, experiments, results | Submit to the matching category (`cs.LG`, `cs.CV`, `eess.IV`, `physics.ao-ph`...). Optional: first-time submitters need an endorsement, and an institutional email alone no longer gives one. Do not wait for it, publish the Zenodo preprint first. Put the GitHub URL in the abstract and add an arXiv badge to README Line 1. |
+| 5 | **JOSS (Journal of Open Source Software)** | Research software with an OSI license (GPL-3.0 qualifies) that has been developed in public for more than six months | Free, open peer review on GitHub. Disclose AI use. The paper is about the software, not about new results. Write `paper.md` + `paper.bib` following the current JOSS paper template, and submit at `joss.theoj.org`. On acceptance JOSS asks for an archive DOI of the reviewed version, which `release.yml` already mints on Zenodo. The paper gets a Crossref DOI and shows up in Google Scholar. **Highest-value step for research credibility.** |
+| 6 | **Google Scholar search** | After the preprint is on the site | Scholar indexes papers, not repos. `stack-templates/paper-page.tsx` has the `citation_*` tags it reads. The PDF must sit in the same folder as the page (`/paper` and `/paper.pdf`) and have searchable text and a "References" section. |
 | 7 | **Project page structured data** | Research repos with a live site | Add grounded JSON-LD: `SoftwareSourceCode` (`codeRepository`, `programmingLanguage`, `license`, `identifier` = DOI, `author` with ORCID in `sameAs`) and `ScholarlyArticle` for any paper. See `guidelines/seo-guidelines.md`. |
 | 8 | **Research communities** | After the demo or paper is live | `r/MachineLearning` (`[P]` project posts), `r/computervision`, `r/remotesensing`, `r/gis`, the field's mailing lists and workshop demo tracks, and academic X/Bluesky. Lead with the result and the figure, then link the paper, demo, and repo. Never post a bare link. |
 

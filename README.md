@@ -73,7 +73,7 @@ Open your coding agent inside `my-app/` and say:
 |---|---|
 | **Portfolio** | `GPL-3.0`, GitHub Sponsors & Buy Me a Coffee, `*.tanisheesh.in`, `/brag` demo slot, web shell + SEO/AI search + legal pages, full docs & scanning |
 | **OSS Package / CLI** | Adds `docs/USAGE.md` (install, flags/SDK signatures, release flow), Sponsors & Buy Me a Coffee, GHCR/registry & launch playbook; omits UI-only files when headless |
-| **Research / Academic** | Adds `CITATION.cff` + `.zenodo.json` (ORCID-linked automatic Zenodo DOI minting on release) + DOI badge slot on top of standard docs & CI |
+| **Research / Academic** | Adds `CITATION.cff` + `.zenodo.json` (ORCID-linked automatic Zenodo DOI minting on release) + DOI badge slot, and a free same-day route for the paper (PDF → Zenodo preprint DOI → ORCID → Google Scholar) on top of standard docs & CI |
 | **Private Product** | Omits `GPL-3.0`, Sponsors & stealth URLs, keeps internal architecture/runbooks sharp, and handles private-repo scan gates cleanly |
 | **Client Website** | Preserves client branding, custom client domain, client legal/footer, and client copyright without forcing `GPL-3.0`, Sponsors, or `*.tanisheesh.in` |
 
@@ -97,6 +97,7 @@ Open your coding agent inside `my-app/` and say:
 | [`scripts/setup-vercel-project.ps1`](scripts/setup-vercel-project.ps1) | Auto-detects framework & Node runtime (incl. monorepo `RootDirectory`) and sets Vercel security, region (`bom1`), Fluid compute, and docs-ignore builds |
 | [`scripts/setup-subdomain.ps1`](scripts/setup-subdomain.ps1) | Wires `<sub>.tanisheesh.in` on **Vercel**, **Render**, **Railway**, **GitHub Pages**, or **Custom** targets via host APIs + GoDaddy CNAME |
 | [`scripts/setup-search-indexing.ps1`](scripts/setup-search-indexing.ps1) | Appends GoDaddy DNS TXT verification records safely and submits sitemaps/URLs to **IndexNow**, **Bing Webmaster API**, and **Google Search Console API** |
+| [`scripts/publish-paper.py`](scripts/publish-paper.py) | Turns `docs/paper/draft.md` into a PDF and publishes it as a **Zenodo preprint** with its own DOI: private draft first, public only after the author confirms the DOI |
 | `mkdocs.yml` & `.github/workflows/pages.yml` | Compiles single-source repo Markdown, drop-in code starters, and script references directly into [`setup-toolkit.tanisheesh.in`](https://setup-toolkit.tanisheesh.in) with zero duplicated docs |
 
 ---
@@ -141,6 +142,9 @@ Get-Content .\.env | Where-Object { $_ -match '^\s*([A-Z_]+)\s*=\s*(.+)$' } |
 .\scripts\setup-subdomain.ps1 -Subdomain "myapp" -Platform Railway -TargetHost "my-app.up.railway.app"
 .\scripts\setup-subdomain.ps1 -Subdomain "myapp" -Platform GitHubPages
 .\scripts\setup-search-indexing.ps1 -SiteUrl "https://myapp.tanisheesh.in"
+
+# Inside a research repo with docs/paper/draft.md
+uv run ..\setup-toolkit\scripts\publish-paper.py build
 ```
 
 ---
