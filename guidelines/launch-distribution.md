@@ -84,13 +84,13 @@ When asked to **prepare a Launch Kit** (or *"launch this product"*) on any repo,
 
 ### Packages & Containers (Product / OSS Repos)
 - **Docker (Automatic):** Any repo with a root `Dockerfile` automatically publishes `ghcr.io/tanisheesh/<repo>:<tag>` and `:latest` via `release.yml` on `git tag v*` (zero extra secrets).
-- **Python / Node / Go:** Publish Python packages to **PyPI** (trusted OIDC), JS/TS packages to **npm** (with provenance), and Go modules via semver tags (`pkg.go.dev` auto-indexes).
+- **Python / Node / Go:** Publish Python packages to **PyPI** (trusted OIDC), JS/TS packages to **npm** (with provenance), and Go modules via `vX.Y.0` tags (Go needs three numbers, see `guidelines/versioning.md`) (`pkg.go.dev` auto-indexes).
 
 ### Research & Academic Software (Zenodo DOI + ORCID)
 1. Include **`CITATION.cff`** and **`.zenodo.json`** (pre-populated with `Tanish Poddar` and ORCID `0009-0008-3809-4192`).
 2. `setup-github-repo.ps1` syncs `ZENODO_TOKEN` automatically — zero manual Zenodo UI toggles required.
-3. Push a release tag (`git tag v1.0.0 && git push origin v1.0.0`) → `release.yml` automatically archives the release tarball via Zenodo REST API, reuses the same concept record on new versions, mints a permanent **DOI**, and appends it to the GitHub Release notes.
-   If the upload to Zenodo fails (it can be slow), finish the newest release with `gh workflow run release.yml -f tag=v1.0.0`. It continues the unfinished draft and never mints a second DOI for a version that is already published.
+3. Push a release tag (`git tag v1.0 && git push origin v1.0`) → `release.yml` automatically archives the release tarball via Zenodo REST API, reuses the same concept record on new versions, mints a permanent **DOI**, and appends it to the GitHub Release notes.
+   If the upload to Zenodo fails (it can be slow), finish the newest release with `gh workflow run release.yml -f tag=v1.0`. It continues the unfinished draft and never mints a second DOI for a version that is already published.
 4. Add the minted DOI badge to the `README.md` badge block. ORCID picks up the DOI by itself once auto-update is on (see below).
 
 ### Paper as a Preprint (Free, Same Day, No Endorsement)

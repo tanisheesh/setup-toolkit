@@ -14,7 +14,8 @@
         ♻️ → Changed   💀 → Removed     👆 → Dependencies
       (🔨 chore, 🎨 formatting, 🧪 tests, 👷 CI are usually left out.)
     - Only include sections that have entries.
-    - Versions follow semver: MAJOR (breaking) . MINOR (feature) . PATCH (fix)
+    - Versions have two numbers and start at 1.0 (guidelines/versioning.md):
+      feature/fix → 1.0, 1.1, 1.2 · big or breaking change → 2.0. Never 0.x, never 1.0.1.
     - Delete these comments and the example entry once you add a real one.
 -->
 
@@ -22,7 +23,7 @@
 
 All notable changes to **{{PROJECT_NAME}}** are documented here.
 
-This format is based on [Keep a Changelog](https://keepachangelog.com), and releases follow [Semantic Versioning](https://semver.org).
+This format is based on [Keep a Changelog](https://keepachangelog.com), and versions have two numbers: `MAJOR.MINOR`, starting at `1.0`.
 
 ---
 
@@ -36,7 +37,7 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and rele
 
 ---
 
-## [{{1.0.0}}] — {{YYYY-MM-DD}}
+## [{{1.0}}] — {{YYYY-MM-DD}}
 
 ### ✨ Added
 - {{e.g. GitHub OAuth login}}
@@ -56,8 +57,8 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and rele
 
 ---
 
-[Unreleased]: https://github.com/tanisheesh/{{REPO_NAME}}/compare/v{{1.0.0}}...HEAD
-[{{1.0.0}}]: https://github.com/tanisheesh/{{REPO_NAME}}/releases/tag/v{{1.0.0}}
+[Unreleased]: https://github.com/tanisheesh/{{REPO_NAME}}/compare/v{{1.0}}...HEAD
+[{{1.0}}]: https://github.com/tanisheesh/{{REPO_NAME}}/releases/tag/v{{1.0}}
 
 ---
 

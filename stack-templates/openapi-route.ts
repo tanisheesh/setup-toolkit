@@ -6,7 +6,7 @@ const OPENAPI_SPEC = {
   openapi: "3.1.0",
   info: {
     title: "{{PROJECT_NAME}} API",
-    version: "1.0.0",
+    version: "1.0",
     description: "{{ONE_LINE_DESCRIPTION}}",
     contact: {
       name: "Tanish Poddar",

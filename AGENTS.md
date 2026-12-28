@@ -77,6 +77,7 @@
       smoke.spec.ts                       → <repo>/tests/e2e/smoke.spec.ts (E2E + a11y + health + SEO + 404 + footer)
     guidelines/
       commit-style.md                     ← commit message format (mandatory)
+      versioning.md                       ← two-number versions from 1.0: 1.0, 1.1 … 2.0 (mandatory)
       dev-guidelines.md                   ← engineering, reusability, health/OpenAPI & git rules (mandatory)
       ui-guidelines.md                    ← anti-AI-slop UI, footer & a11y rules (mandatory for UI)
       security-guidelines.md              ← app/API/LLM security rules (mandatory)
@@ -206,7 +207,7 @@ Copy each file from `repo-template/` to the **same relative path** in the repo, 
    - `DECISIONS.md`: include side-by-side comparison tables and explicit reversal trigger thresholds.
    - `SETUP.md` & `DEPLOY.md`: include full env matrix, seed/test commands, troubleshooting matrix, live `curl` verification checks, zero-downtime migration notes, and incident playbooks.
    - `USAGE.md`: include **only** when the repo ships a CLI, SDK/library, or public API; delete it for standard web apps.
-9. **CHANGELOG.md:** build the first entry from `git log --oneline` using the emoji → section map in its comment. Use version `1.0.0` and today's date unless tags exist.
+9. **CHANGELOG.md:** build the first entry from `git log --oneline` using the emoji → section map in its comment. Use version `1.0` and today's date unless tags exist. Every version follows `guidelines/versioning.md`: two numbers, starting at `1.0` (`1.1`, `1.2` … big change `2.0`), never `0.x` or a third number (except `package.json` / Go tags, which need `1.0.0`).
 10. **CONTRIBUTING.md / SECURITY.md / CODE_OF_CONDUCT.md / ACCESSIBILITY.md:** fill placeholders (`project name`, `live URL`, real install/check commands, `.env` vs `.env.local`, honest scope & accessibility limitations). Keep `ACCESSIBILITY.md` for repos with a UI; delete it for pure CLI/backend repos.
 11. **Research / Academic repos (`CITATION.cff` & `.zenodo.json`):** keep and fill both files (ORCID `0009-0008-3809-4192` pre-populated) when the repo is a research prototype, simulation, ML/geospatial pipeline, or open-hardware artifact, and fill the README **Citation** section once the Zenodo DOI exists; delete both files and the Citation section on non-research repos. Keep `docs/paper/draft.md` only when there are real results to write up.
 12. If the repo has no `.env.example`, create one: variable **names** only, with empty values and a short comment on where to get each.
@@ -305,7 +306,7 @@ The script configures:
 
 **GitHub UI-Only Polish (no public GitHub API — set via About ⚙️ / Settings or browser handoff):**
 - **Include in the home page (About ⚙️):**
-  - `Releases`: **ON** only if cutting semver releases / Zenodo DOIs; **OFF** otherwise.
+  - `Releases`: **ON** only if cutting releases (`v1.0`, `v1.1` …) / Zenodo DOIs; **OFF** otherwise.
   - `Packages`: **ON** only if publishing GHCR Docker images / packages (`Dockerfile` present); **OFF** otherwise.
   - `Deployments`: **ON** if deployed on Vercel or GitHub Pages; **OFF** if undeployed or Render/Streamlit.
 
@@ -345,10 +346,10 @@ If a credential is missing (and no local CLI fallback exists), **stop and tell t
 Write the draft with `guidelines/paper-guidelines.md` and go through its checklist first. The whole publishing flow, including ORCID and Google Scholar, is in `guidelines/launch-distribution.md` §5. Run the script inside `<repo>`. With a website, add `--pdf web/public/paper.pdf` (or `public/paper.pdf`) to **every** command:
 
 ```powershell
-uv run "<TOOLKIT>\scripts\publish-paper.py" build --ref v1.0.0     # PDF only, no network
+uv run "<TOOLKIT>\scripts\publish-paper.py" build --ref v1.0     # PDF only, no network
 
 # Load credentials as in Step 5, in the same command
-uv run "<TOOLKIT>\scripts\publish-paper.py" draft --ref v1.0.0     # private draft, reserves the DOI
+uv run "<TOOLKIT>\scripts\publish-paper.py" draft --ref v1.0     # private draft, reserves the DOI
 uv run "<TOOLKIT>\scripts\publish-paper.py" publish --confirm "<DOI>"
 ```
 
@@ -398,9 +399,10 @@ Check, then report to the user as a checklist:
 - [ ] All README links resolve (docs files, live URL)
 - [ ] `.env.example` present, `.gitignore` covers env files, no secrets in `git diff --cached`
 - [ ] Commits follow `guidelines/commit-style.md`, not pushed yet
+- [ ] Every version (tags, `CHANGELOG.md`, `CITATION.cff`, `.zenodo.json`, OpenAPI) follows `guidelines/versioning.md`: `1.0`, `1.1` … `2.0`, no `0.x`, no third number
 - [ ] `setup-github-repo.ps1`, `setup-vercel-project.ps1` (if Vercel), `setup-subdomain.ps1`, and `setup-search-indexing.ps1` output reported verbatim
 - [ ] Final pass (Step 7) done: demo video with a proper file name and every post linked on the website and in the README, docs match the code, SEO checked on every page, GitHub description, homepage, and topics up to date
-- [ ] List post-launch items for the user: launch kit copy + Tier-1 platform targets from `guidelines/launch-distribution.md` (when asked to *"launch this"*, draft the Launch Kit blocks and optionally pre-fill Tier-1 directories via browser handoff), research discovery steps for Research repos (Zenodo preprint and Google Scholar profile entry from §5; Software Heritage, Hugging Face from §6), Zenodo/GHCR release tag (`git tag v1.0.0 && git push origin v1.0.0`), CodeRabbit app install (if first repo), traction numbers, or code/UI/SEO/test gaps discovered in Step 1
+- [ ] List post-launch items for the user: launch kit copy + Tier-1 platform targets from `guidelines/launch-distribution.md` (when asked to *"launch this"*, draft the Launch Kit blocks and optionally pre-fill Tier-1 directories via browser handoff), research discovery steps for Research repos (Zenodo preprint and Google Scholar profile entry from §5; Software Heritage, Hugging Face from §6), Zenodo/GHCR release tag (`git tag v1.0 && git push origin v1.0`), CodeRabbit app install (if first repo), traction numbers, or code/UI/SEO/test gaps discovered in Step 1
 
 Report failures honestly with the exact error output. Don't mark a step done if it wasn't.
 

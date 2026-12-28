@@ -22,5 +22,5 @@ keywords:
   - "{{KEYWORD_2}}"
   - "{{KEYWORD_3}}"
 license: GPL-3.0-or-later
-version: "1.0.0"
+version: "1.0"
 date-released: "{{YYYY-MM-DD}}"

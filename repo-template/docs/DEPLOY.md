@@ -84,7 +84,7 @@ docker run -d --restart unless-stopped -p {{PORT}}:{{PORT}} --env-file .env {{RE
 
 ### Option F: Package / CLI Release (PyPI / npm)
 
-- Tag a semver release (`git tag v1.0.0 && git push origin v1.0.0`) or publish via trusted OIDC / workflow (`release.yml`).
+- Tag a release with two numbers (`git tag v1.0 && git push origin v1.0`, see `guidelines/versioning.md`; `package.json` keeps `1.0.0`) or publish via trusted OIDC / workflow (`release.yml`).
 
 ---
 
