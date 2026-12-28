@@ -44,7 +44,12 @@ Before tagging, move the `[Unreleased]` entries in `CHANGELOG.md` under `## [1.1
 
 ## Fixing an existing repo
 
-Do not delete or move tags that are already published: people, Zenodo, and package registries point at them. Make the next release `v1.0` (or the next major above the current one, e.g. `2.1.3` → `3.0`), and use two numbers from then on. Update `CHANGELOG.md`, `CITATION.cff`, and the other files in the same commit.
+Do not delete or move tags that are already published: people, Zenodo, and package registries point at them. Use two numbers from the next release on:
+
+- The repo is still at `0.x`: the next release is `1.0`.
+- The repo is at `1.0.0` or above: drop the third number and count on as usual, e.g. `1.2.0` → `1.3` or `2.1.3` → `2.2`. Go to the next major only for a big change, as in the table above.
+
+Update `CHANGELOG.md`, `CITATION.cff`, and the other files in the same commit.
 
 ---
 
