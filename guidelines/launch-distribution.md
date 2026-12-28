@@ -39,7 +39,6 @@ Before posting anywhere, make sure visitors can **try in 10 seconds** and **spon
 
 | Platform | URL | Playbook |
 |---|---|---|
-| **Reddit Niche Communities** | `r/selfhosted` · `r/opensource` · `r/commandline` · `r/Python` · `r/golang` · `r/Ergonomics` | Value-first demo + 1-line Docker/install command + architecture breakdown. Never drop bare links; reply genuinely to feedback. |
 | **OpenAlternative** | `openalternative.co/submit` | High-intent directory of open-source alternatives to paid SaaS — attracts self-hosters and technical founders. |
 | **AlternativeTo** | `alternativeto.net` | Position explicitly as a free/open-source alternative to paid incumbents; ranks strongly in Google & AI assistant queries. |
 | **GitHub Awesome Lists** | `awesome-selfhosted` · `awesome-monitoring` · `awesome-cli-apps` · `awesome-fastapi` · `awesome-computer-vision` · `awesome-robotics` | Submit clean PRs matching each list's style guide. Compounds organic GitHub stars and authority backlinks every month. |
@@ -63,18 +62,16 @@ Before posting anywhere, make sure visitors can **try in 10 seconds** and **spon
 
 ## 4. Reusable Launch Kit Templates (For Agents & Manual Launches)
 
-When asked to **prepare a Launch Kit** (or *"launch this product"*) on any repo, generate these ready-to-paste blocks grounded strictly in real code & measured numbers (block 5 only on Research repos):
+When asked to **prepare a Launch Kit** (or *"launch this product"*) on any repo, generate these ready-to-paste blocks grounded strictly in real code & measured numbers (block 4 only on Research repos):
 
-1. **`r/selfhosted` / Niche Subreddit Post:**
-   - Plain title naming what it replaces/solves + `Docker Compose` / `ghcr.io/tanisheesh/<repo>` 1-liner + `< 45s` demo clip + explicit GPL-3.0 open-source & zero-telemetry note.
-2. **Product Hunt / Peerlist / DevHunt:**
+1. **Product Hunt / Peerlist / DevHunt:**
    - Tagline (`< 60` chars), short description (`< 260` chars), 3 topics, Maker comment.
-3. **AlternativeTo / OpenAlternative Positioning:**
+2. **AlternativeTo / OpenAlternative Positioning:**
    - Exact incumbent(s) it replaces + 3 concrete differences (e.g. self-hosted, deterministic, zero vendor lock-in).
-4. **Awesome List PR Entry:**
+3. **Awesome List PR Entry:**
    - Target repository + exact 1-line Markdown bullet matching that list's format (`- [Name](url) - One-sentence factual description. \`License\` \`Lang\``).
-5. **Research Kit (Research repos only):**
-   - A 3-sentence `r/MachineLearning [P]`-style post, and a Hugging Face model/dataset card or Space README when ML artifacts exist.
+4. **Research Kit (Research repos only):**
+   - A 3-sentence post on the result, and a Hugging Face model/dataset card or Space README when ML artifacts exist.
 
 *(When `browse` is connected, an agent can pre-fill forms across Tier-1 platforms in your browser and hand off only the final Submit / Captcha confirmation.)*
 
@@ -134,7 +131,7 @@ A DOI makes the work **citable**, but nobody finds a project through its DOI. Re
 | 3 | **Hugging Face** | ML / CV / NLP / geospatial-ML repos | Publish trained models with a real model card and datasets with a dataset card, and a free **Space** (Gradio/Streamlit) as the try-it-in-10-seconds demo. If there is a paper, link the repo, models, and Space from its **Hugging Face Papers** page (Papers with Code now redirects there). |
 | 4 | **Google Scholar search** | After the preprint is on the site | Scholar indexes papers, not repos. `stack-templates/paper-page.tsx` has the `citation_*` tags it reads. The PDF must sit in the same folder as the page (`/paper` and `/paper.pdf`) and have searchable text and a "References" section. |
 | 5 | **Project page structured data** | Research repos with a live site | Add grounded JSON-LD: `SoftwareSourceCode` (`codeRepository`, `programmingLanguage`, `license`, `identifier` = DOI, `author` with ORCID in `sameAs`) and `ScholarlyArticle` for any paper. See `guidelines/seo-guidelines.md`. |
-| 6 | **Research communities** | After the demo or paper is live | `r/MachineLearning` (`[P]` project posts), `r/computervision`, `r/remotesensing`, `r/gis`, the field's mailing lists and workshop demo tracks, and academic X/Bluesky. Lead with the result and the figure, then link the paper, demo, and repo. Never post a bare link. |
+| 6 | **Research communities** | After the demo or paper is live | The field's mailing lists and workshop demo tracks, and academic X/Bluesky. Lead with the result and the figure, then link the paper, demo, and repo. Never post a bare link. |
 
 **README for research repos:** keep the DOI badge in the badge block and the **Citation** section filled from the Zenodo concept DOI, so readers can cite the project in one copy.
 
@@ -151,7 +148,6 @@ Sites that take any topic, cost nothing, and publish at once, without an endorse
 | **Bluesky** | *Short* + picture | `publish-post.py` |
 | **Mastodon** | *Short* + AI note + picture | `publish-post.py` |
 | **Threads** | *Short* + one topic + picture | `publish-post.py`, through bundle.social |
-| **Reddit** | Title + *Long*, on the own profile (`reddit: u/tanisheesh`) | `publish-post.py`, through bundle.social |
 | **X** | *Short* + the first 2 hashtags + picture. No room for them: they go into the first comment, `x-reply.txt` | User, by hand |
 
 | # | Step | Who |
@@ -177,7 +173,6 @@ Sites that take any topic, cost nothing, and publish at once, without an endorse
 - Say **preprint** where it is one, without a line about peer review.
 - The AI note goes only to DEV and Mastodon, where the rules ask for it (`ai:` in the post file). Without a note, skip these two. The paper always keeps its "Use of AI" section.
 - One post per project and site. Do not repost the same text.
-- `reddit: r/<name>` works too, but only after reading the rules of that community. Many remove self-promotion or AI-written text, and some ban for it. Empty leaves Reddit out.
 
 **Not in the common set (checked in December 2026):** X (a post with a link costs $0.20 through the API, by hand it is free), Hashnode (its API needs a paid plan), Medium (no new API tokens). Ready-made posting tools that ask for the account password, cookies, or a login token are off limits. bundle.social uses the sites' own login, and its access can be removed in the settings of each site.
 

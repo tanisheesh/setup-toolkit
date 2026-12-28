@@ -15,7 +15,6 @@ const POSTS = [
   { site: "Threads", href: "{{THREADS_URL}}" },
   { site: "Bluesky", href: "{{BLUESKY_URL}}" },
   { site: "Mastodon", href: "{{MASTODON_URL}}" },
-  { site: "Reddit", href: "{{REDDIT_URL}}" },
 ] as const;
 
 const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "{{LIVE_URL}}").replace(/\/$/, "");

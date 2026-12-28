@@ -84,14 +84,14 @@
       testing-guidelines.md               ← 4-layer testing pyramid (mandatory)
       seo-guidelines.md                   ← Google + AI search SEO & E-E-A-T rules (mandatory for public web apps)
       paper-guidelines.md                 ← how to write a paper: order of work, sections, checklist (research repos with a write-up)
-      launch-distribution.md              ← OSS directories, niche Reddit, Peerlist, Awesome lists, Zenodo & research discovery playbook
+      launch-distribution.md              ← OSS directories, Peerlist, Awesome lists, Zenodo & research discovery playbook
     scripts/
       setup-github-repo.ps1               ← GitHub metadata, ruleset, labels, security, secrets (incl. Zenodo & IndexNow)
       setup-vercel-project.ps1            ← Vercel project runtime, security & region optimization
       setup-subdomain.ps1                 ← adds <sub>.tanisheesh.in on Vercel/Render/Railway/GitHub Pages/Custom + GoDaddy CNAME
       setup-search-indexing.ps1           ← GoDaddy DNS TXT verify + IndexNow, Bing & Google Search Console sitemap submit
       publish-paper.py                    ← docs/paper/draft.md → PDF → Zenodo preprint with its own DOI (needs only uv)
-      publish-post.py                     ← one post file → DEV, Bluesky, Mastodon, LinkedIn, Threads, Reddit (needs only uv)
+      publish-post.py                     ← one post file → DEV, Bluesky, Mastodon, LinkedIn, Threads (needs only uv)
     .env                                  ← real API tokens. SECRET, gitignored (see Safety rules)
     .env.example                          ← key names only
   <repo>/                                 ← the repo you are setting up
@@ -355,7 +355,7 @@ uv run "<TOOLKIT>\scripts\publish-paper.py" publish --confirm "<DOI>"
 
 **`publish` is public and permanent.** Give the user the PDF after `draft` and run `publish` only after they have read it and said yes to that DOI. Commit `docs/paper/zenodo.json` (record id and DOI, no secret), so that the next run adds a version instead of a second record.
 
-### Post → DEV, Bluesky, Mastodon, LinkedIn, Threads, Reddit (only when the user asks to post)
+### Post → DEV, Bluesky, Mastodon, LinkedIn, Threads (only when the user asks to post)
 
 The sites, the writing rules and the order are in `guidelines/launch-distribution.md` §7. **Nothing of this goes into the repo or its history.** Everything lives in `Downloads\Social Media Posts\<repo folder>\`: `post.md` (from `<TOOLKIT>/social-template/post.md`), the picture, one text file per site, and `post.json` with the links. Run the script inside `<repo>`, it finds the folder by the repo's folder name:
 

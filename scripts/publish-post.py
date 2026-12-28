@@ -1,13 +1,13 @@
 # ╔══════════════════════════════════════════════════════════════════════╗
 # ║  TANISH'S SETUP TOOLKIT · tanisheesh.in                              ║
-# ║  One post file → DEV, Bluesky, Mastodon, LinkedIn, Threads, Reddit.  ║
+# ║  One post file → DEV, Bluesky, Mastodon, LinkedIn, Threads.          ║
 # ╚══════════════════════════════════════════════════════════════════════╝
 #
 # /// script
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Post a finished project to DEV, Bluesky, Mastodon, LinkedIn, Threads and Reddit.
+"""Post a finished project to DEV, Bluesky, Mastodon, LinkedIn and Threads.
 
 Run it inside the target repo. Only uv is needed. The files stay out of the repo, in
 `Downloads/Social Media Posts/<repo folder>/`: post.md, the picture, one text file per site and
@@ -17,7 +17,7 @@ post.json with the links of the sent posts. Set POSTS_DIR to use another place.
   uv run <TOOLKIT>/scripts/publish-post.py post --confirm <CODE>  # public at once
 
 `preview` prints the code. It changes with every edit, so only the text that was read can go out.
-The first three have a free API of their own. The other three go through bundle.social, whose free
+The first three have a free API of their own. The other two go through bundle.social, whose free
 plan allows 20 posts a month. X is posted by hand: its API charges for every post with a link.
 The script never writes text itself.
 """
@@ -49,7 +49,6 @@ KEYS = {
     "mastodon": ["MASTODON_URL", "MASTODON_ACCESS_TOKEN"],
     "linkedin": ["BUNDLE_SOCIAL_API_KEY"],
     "threads": ["BUNDLE_SOCIAL_API_KEY"],
-    "reddit": ["BUNDLE_SOCIAL_API_KEY"],
 }
 # Their rules ask for a note when AI helped. The other sites have no such rule for text.
 NEEDS_AI_NOTE = {"devto", "mastodon"}
@@ -69,7 +68,6 @@ class Post:
     image: Path | None
     alt: str
     cover: str
-    reddit: str
     hashtags: list[str]
     topic: str
 
@@ -104,7 +102,7 @@ class Post:
     @property
     def code(self) -> str:
         """Changes with any edit of the text, the settings or the picture."""
-        parts = [self.title, *self.tags, self.short, self.long, self.article, self.ai, self.alt, self.cover, self.reddit]
+        parts = [self.title, *self.tags, self.short, self.long, self.article, self.ai, self.alt, self.cover]
         parts += [*self.hashtags, self.topic]
         digest = hashlib.sha256("\0".join(parts).encode())
         if self.image:
@@ -143,7 +141,6 @@ def read_post(path: Path) -> Post:
         image=image,
         alt=meta.get("alt", ""),
         cover=meta.get("cover", ""),
-        reddit=meta.get("reddit", ""),
         hashtags=[tag.strip().lstrip("#") for tag in meta.get("hashtags", "").split(",") if tag.strip()],
         topic=meta.get("topic", ""),
     )
@@ -169,8 +166,6 @@ def check(post: Post) -> list[str]:
         (len(post.hashtags) > 5, "use 3 to 5 hashtags, more looks like spam"),
         (any(not tag.isalnum() or tag.isdigit() for tag in post.hashtags), "a hashtag has only letters and digits, like MachineLearning"),
         (len(post.topic) > 50 or bool(re.search(r"[.&#]", post.topic)), "the Threads topic has up to 50 characters, without . & or #"),
-        (len(post.title) > 300, "the title is over 300 characters, the limit of Reddit"),
-        (bool(post.reddit) and not re.fullmatch(r"[ur]/[\w-]+", post.reddit), "'reddit' has to look like u/name or r/name"),
         (any(not tag.isalnum() for tag in post.tags), "DEV tags have only letters and digits"),
     ]
     if post.image:
@@ -283,8 +278,8 @@ def upload_mastodon(base: str, auth: dict[str, str], image: Path, alt: str) -> s
     raise RuntimeError("the picture was not ready after 30 seconds. Nothing was posted")
 
 
-def post_bundle(site: str, post: Post, text: dict[str, str], picture: bool = True) -> str:
-    """LinkedIn, Threads and Reddit through bundle.social."""
+def post_bundle(site: str, post: Post, text: dict[str, str]) -> str:
+    """LinkedIn and Threads through bundle.social."""
     auth = {"x-api-key": os.environ["BUNDLE_SOCIAL_API_KEY"].strip()}
     # The key is the same on every try, so a second run picks up the first post instead of making another.
     reference = f"{post.code}-{site.lower()}"
@@ -294,7 +289,7 @@ def post_bundle(site: str, post: Post, text: dict[str, str], picture: bool = Tru
     if not found:
         team = bundle_team(site, auth)
         data: dict[str, Any] = dict(text)
-        if picture and post.image:
+        if post.image:
             media = upload(f"{BUNDLE}/upload/", auth, ("teamId", team), post.image)["id"]
             data |= {"uploadIds": [media], "mediaItems": [{"uploadId": media, "altText": post.alt}]}
         body = {
@@ -348,18 +343,12 @@ def bundle_team(site: str, auth: dict[str, str]) -> str:
     raise RuntimeError(f"no {site.title()} account is connected at bundle.social")
 
 
-def post_reddit(post: Post) -> str:
-    # A text post: Reddit shows either a picture or a body with links, and the links matter more.
-    return post_bundle("REDDIT", post, {"sr": post.reddit, "text": post.title, "description": post.long}, picture=False)
-
-
 SEND: dict[str, Callable[[Post], str]] = {
     "devto": post_devto,
     "bluesky": post_bluesky,
     "mastodon": post_mastodon,
     "linkedin": lambda post: post_bundle("LINKEDIN", post, {"text": post.linkedin}),
     "threads": lambda post: post_bundle("THREADS", post, {"text": post.short} | ({"topicTag": post.topic} if post.topic else {})),
-    "reddit": post_reddit,
 }
 
 
@@ -373,8 +362,6 @@ def preview(post: Post, folder: Path) -> None:
         "LinkedIn": post.linkedin + picture,
         "Threads": post.short + picture,
     }
-    if post.reddit:
-        show[f"Reddit, {post.reddit}"] = f"{post.title}\n\n{post.long}"
     show["X (paste it yourself)"] = post.x + picture
     (folder / "x-reply.txt").unlink(missing_ok=True)
     if post.x_reply:
@@ -401,9 +388,6 @@ def send(post: Post, targets: list[str], confirm: str, state_path: Path) -> None
     for name in [name for name in targets if name in state]:
         print(f"{name}: already posted, {state[name]}")
     targets = [name for name in targets if name not in state]
-    if "reddit" in targets and not post.reddit:
-        print("reddit: left out, 'reddit' is empty in the post file")
-        targets.remove("reddit")
     # Check every key before the first post, so that a missing one does not leave half a launch.
     missing = [key for name in targets for key in KEYS[name] if not os.environ.get(key, "").strip()]
     if missing:
