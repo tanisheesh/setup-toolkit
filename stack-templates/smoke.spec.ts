@@ -66,6 +66,13 @@ test.describe("smoke, layout, and accessibility", () => {
     expect(notFoundRes.status()).toBe(404);
   });
 
+  test("crawlers can read the API docs, if the app has them", async ({ request }) => {
+    const docsRes = await request.get("/api-docs");
+    test.skip(docsRes.status() === 404, "This app has no /api-docs");
+    expect(await docsRes.text()).toContain("<h1>");
+    expect(await (await request.get("/robots.txt")).text()).toContain("Allow: /api/openapi.json");
+  });
+
   test("homepage exposes a working 1200×630 social preview card", async ({ page, request }) => {
     await page.goto("/");
     const ogImage = await page.locator('meta[property="og:image"]').first().getAttribute("content");

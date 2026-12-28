@@ -3,13 +3,15 @@ import type { MetadataRoute } from "next";
 const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "{{LIVE_URL}}").replace(/\/$/, "");
 
 export default function robots(): MetadataRoute.Robots {
+  // Google needs the OpenAPI file to render /api-docs. Remove it if the API docs are private.
+  const allowed = ["/", "/api/openapi.json"];
   const disallowed = ["/api/", "/admin/", "/dashboard/", "/sign-in", "/sign-up"];
 
   return {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        allow: allowed,
         disallow: disallowed,
       },
       {
@@ -21,7 +23,7 @@ export default function robots(): MetadataRoute.Robots {
           "PerplexityBot",
           "Google-Extended",
         ],
-        allow: "/",
+        allow: allowed,
         disallow: disallowed,
       },
     ],

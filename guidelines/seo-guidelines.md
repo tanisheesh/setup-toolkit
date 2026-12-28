@@ -19,6 +19,7 @@ Never polish copy on a page crawlers cannot render. Fix these first, in order:
 3. **Clean `robots.txt` (`stack-templates/robots.ts`):**
    - Never leave a stray `Disallow: /` or block `/_next/`, CSS, or JS.
    - Disallow only private paths (`/api/`, `/admin/`, `/dashboard/`, auth routes).
+   - If `/api-docs` is public, also set `Allow: /api/openapi.json`. The page loads its text from that file, so without it Google sees an empty page ("Soft 404" or "Crawled - currently not indexed"). Keep the endpoints in its `<noscript>` part for crawlers that run no JavaScript.
    - Link `Sitemap: https://<domain>/sitemap.xml`.
    - Explicitly allow AI search crawlers (`GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`) so public products get cited in AI answers.
 4. **No stray `noindex`:** Audit layouts, `X-Robots-Tag` headers, and env checks so public pages are indexable while login, dashboards, and preview deploys stay `noindex`. Never both `Disallow` in `robots.txt` and `noindex` the same URL.
